@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "2026-12-09.2",
+  "revision": "2026-12-09.3",
   "scope": {
     "exam": "AMRIGS/ACM",
     "years": [
@@ -327,6 +327,107 @@
         "note": "Poucas palavras não fecham diagnóstico. Registra reação a sons, trajetória dos marcos e contexto."
       },
       "source_url": "https://publications.aap.org/pediatrics/article/152/3/e2023063288/193755/Hearing-Assessment-in-Infants-Children-and"
+    }
+  ],
+  "exam_questions": [
+    {
+      "id": "amrigs-2026-q70",
+      "topic_id": "diarreia-ped",
+      "year": 2026,
+      "number": 70,
+      "title": "Diarreia aguda",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2026/06/Prova-AMB-AMRIGS-2025.pdf#page=20",
+      "answer_key": "A",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2026/06/Gabarito-Definitivo-AD-e-Resp.-Recursos-2025.pdf#page=25",
+      "feedback": "Compare estado mental e perfusão antes de escolher a via e o local de hidratação."
+    },
+    {
+      "id": "amrigs-2027-q65",
+      "topic_id": "diarreia-ped",
+      "year": 2027,
+      "number": 65,
+      "title": "Vômitos e diarreia",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=17",
+      "answer_key": "B",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Esta é sobre desidratação hipernatrêmica. Separe o reconhecimento da gravidade do planejamento de correção do sódio."
+    },
+    {
+      "id": "amrigs-2023-q66",
+      "topic_id": "diarreia-ped",
+      "year": 2023,
+      "number": 66,
+      "title": "Diarreia e eletrólitos",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2023/08/Prova-AMB-AMRIGS-2022.pdf#page=16",
+      "answer_key": "A",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2023/08/Gabarito-Definitivo-2022.pdf#page=1",
+      "feedback": "Não deixe o distúrbio eletrolítico sumir atrás do rótulo de gastroenterite; relacione as perdas ao achado do caso."
+    },
+    {
+      "id": "amrigs-2025-q67",
+      "topic_id": "linguagem",
+      "year": 2025,
+      "number": 67,
+      "title": "Acompanhamento na puericultura",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=18",
+      "answer_key": "B",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "O desafio é comparar com os marcos da faixa etária. Veja se a habilidade ausente já pertencia à faixa anterior."
+    },
+    {
+      "id": "amrigs-2027-q72",
+      "topic_id": "linguagem",
+      "year": 2027,
+      "number": 72,
+      "title": "Consulta aos 18 meses",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=19",
+      "answer_key": "C",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Avalie linguagem, compreensão e desenvolvimento motor separadamente. Um domínio preservado não resolve a avaliação dos demais."
+    },
+    {
+      "id": "amrigs-2024-q75",
+      "topic_id": "linguagem",
+      "year": 2024,
+      "number": 75,
+      "title": "Marcos por idade",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-2023.pdf#page=19",
+      "answer_key": "D",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Gabarito-2023.pdf#page=1",
+      "feedback": "Para revisar, organize os marcos por idade e por domínio, em vez de decorar a ordem das alternativas."
+    },
+    {
+      "id": "amrigs-2027-q62",
+      "topic_id": "neonatologia",
+      "year": 2027,
+      "number": 62,
+      "title": "Recém-nascido nas primeiras horas",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=16",
+      "answer_key": "D",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Os sintomas mudam a escolha da via. Compare as situações assintomática e sintomática em uma referência atual de Neonatologia."
+    },
+    {
+      "id": "amrigs-2025-q76",
+      "topic_id": "meningite-ped",
+      "year": 2025,
+      "number": 76,
+      "title": "Interpretação de líquor",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=21",
+      "answer_key": "B",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "Compare glicose no líquor com a glicemia e combine diferencial celular, proteínas e contexto. Não conclua por um valor isolado."
+    },
+    {
+      "id": "amrigs-2025-q78",
+      "topic_id": "convulsao-febril",
+      "year": 2025,
+      "number": 78,
+      "title": "Crise com febre",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=21",
+      "answer_key": "D",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "Ao revisar, separe duração, focalidade, recorrência e exclusões diagnósticas. A febre sozinha não classifica a crise."
     }
   ]
 }
