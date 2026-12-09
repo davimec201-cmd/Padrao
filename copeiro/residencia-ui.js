@@ -35,6 +35,14 @@
           || !obj(x.feedback) || ![x.feedback.decision,x.feedback.clue,x.feedback.contrast].every(str) || !https(x.source_url)) return false;
       cases.add(x.id);
     }
+    if (c.exam_questions !== undefined && !Array.isArray(c.exam_questions)) return false;
+    const exams = new Set();
+    for (const e of c.exam_questions || []) {
+      if (!obj(e) || !str(e.id) || exams.has(e.id) || !ids.has(e.topic_id) || !c.scope.years.includes(e.year)
+          || !Number.isInteger(e.number) || e.number < 1 || e.number > 100 || !str(e.title) || !https(e.pdf_url)
+          || !['A','B','C','D'].includes(e.answer_key) || !https(e.key_url) || !str(e.feedback)) return false;
+      exams.add(e.id);
+    }
     return true;
   }
 
@@ -50,6 +58,10 @@
     return {
       mode: d.mode === 'semestre' ? 'semestre' : 'ferias',
       attempts,
+      exams: (Array.isArray(d.exams) ? d.exams : []).filter((a) => obj(a) && str(a.id) && Number.isFinite(a.at)
+        && ['A','B','C','D'].includes(a.answer) && ['A','B','C','D'].includes(a.key)).map((a) => ({id:clip(a.id,200),
+          topicId:clip(a.topicId,120), at:a.at, answer:a.answer, key:a.key, day:clip(a.day,10),
+          title:clip(a.title,160), year:Number.isInteger(a.year) ? a.year : null, number:Number.isInteger(a.number) ? a.number : null})),
       drafts: obj(d.drafts) ? Object.fromEntries(Object.entries(d.drafts).filter(([k,v]) =>
         str(k) && obj(v)).map(([k,v]) => [k, {
           initial:clip(v.initial,700), final:clip(v.final,700), reason:clip(v.reason,700),
@@ -130,9 +142,10 @@
     let catalog = null, pedido = false, erro = false, ultimaConsulta = 0;
     let filter = '', current = null, draft = null, selected = null, finished = false, ava = null, mastered = false;
     let activeSubject = '';
+    let examOpen = false, examActive = null, examResult = null;
     const state = () => api.state().residencia;
     const today = () => api.today();
-    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; mastered=false; };
+    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; mastered=false; examOpen=false; examActive=null; examResult=null; };
     const save = () => { api.save(); };
     const panel = () => q('residenciaPainel');
     const titleFor = (id) => catalog?.topics.find((t) => t.id === id)?.title || id;
@@ -152,7 +165,7 @@
           const changed = catalog?.revision !== next.revision;
           catalog = next;
           try { localStorage.setItem(STORE, JSON.stringify(next)); } catch (_) {}
-          if (changed && !current) render();
+          if (changed && !current && !examActive) render();
         }
         erro = false;
       } catch (_) {
@@ -162,7 +175,7 @@
         pedido = false;
         renderHint(activeSubject);
         renderProgresso();
-        if (!current) render();
+        if (!current && !examActive) render();
       }
     }
     function frequency(t) {
@@ -218,6 +231,15 @@
       if (!block) return;
       block.replaceChildren(el('h2','Histórico clínico'));
       const rows = state().attempts;
+      const exams = state().exams;
+      if (exams.length) {
+        const details=el('details');
+        details.append(el('summary','Questões oficiais · ' + exams.length + ' tentativa(s)'));
+        for (const a of exams.slice(-20).reverse()) details.append(lit('p',a.day.split('-').reverse().join('/')
+          + ' · ' + a.year + ' Q' + a.number + ' · marcou ' + a.answer + ' · chave ' + a.key));
+        if (exams.length > 20) details.append(lit('p','Últimas 20 tentativas. Todas ficam no backup.'));
+        block.append(details);
+      }
       if (!rows.length) return block.append(lit('p','Os casos concluídos aparecem aqui, separados dos blocos de foco.'));
       const list = el('div',null,'residencia-lista');
       for (const a of rows.slice(-30).reverse()) {
@@ -270,10 +292,14 @@
       if (!box) return;
       box.replaceChildren();
       if (current) return renderCase(box);
+      if (examOpen) return renderExam(box);
       const s = state();
       const xp = xpFor(s.attempts);
       const lv = levelFor(xp);
       box.append(el('h2','Caso do Dia'),lit('p','Raciocínio clínico em poucos minutos · Nível ' + lv.level + ' · ' + xp + ' XP'));
+      if (catalog?.exam_questions?.length) box.append(btn('Questões oficiais',() => {
+        examOpen = true; render(); headingFocus();
+      },false));
       const modes = el('div',null,'residencia-botoes');
       modes.setAttribute('role','group'); modes.setAttribute('aria-label','Ritmo de estudo');
       for (const [id,title] of [['ferias','Férias'],['semestre','Semestre']]) {
@@ -345,6 +371,67 @@
       });
       data.append(file,msg);
       box.append(data);
+    }
+    function renderExam(box) {
+      box.append(el('h2','Questões oficiais da AMRIGS'));
+      box.append(btn('Voltar ao Caso do Dia',() => { examOpen=false; examActive=null; examResult=null; render(); headingFocus(); },false));
+      if (!catalog?.exam_questions?.length) {
+        box.append(lit('p','Ainda não há questões oficiais disponíveis no catálogo salvo.'));
+        box.append(btn('Atualizar catálogo',() => refresh(true),false)); return;
+      }
+      if (examActive) {
+        const e = examActive;
+        box.append(el('h3','Ingresso ' + e.year + ' · Questão ' + e.number));
+        box.append(lit('p','Abre a página do caderno e volta aqui pra registrar tua letra. O PDF precisa de internet.'));
+        box.append(link('Abrir questão no caderno',e.pdf_url));
+        if (examResult) {
+          box.append(el('p',(examResult.answer === e.answer_key ? 'Acertou. ' : 'Resposta esperada: ' + e.answer_key + '. ') + e.feedback));
+          box.append(link('Conferir gabarito definitivo',e.key_url));
+          box.append(btn('Outra questão',() => { examActive=null; examResult=null; render(); headingFocus(); },true));
+          return;
+        }
+        const group = el('div',null,'residencia-botoes');
+        group.setAttribute('role','group'); group.setAttribute('aria-label','Sua alternativa');
+        for (const answer of ['A','B','C','D']) group.append(btn(answer,() => {
+          if (examResult) return;
+          examResult = {id:e.id,topicId:e.topic_id,at:Date.now(),day:today(),answer,key:e.answer_key,title:e.title,year:e.year,number:e.number};
+          state().exams.push(examResult); save(); render(); renderHistorico(); headingFocus();
+        },false));
+        box.append(group); return;
+      }
+      const questions = catalog.exam_questions;
+      const currentTopic = filter !== '*' && (catalog.topics.find((t) => t.id === filter) || topicFor(catalog,activeSubject));
+      const chosen = currentTopic?.id || '*';
+      const select = el('select');
+      select.setAttribute('aria-label','Tema das questões oficiais');
+      const all = el('option','Todos os temas'); all.value='*'; select.append(all);
+      for (const t of catalog.topics) {
+        if (t.id !== chosen && !questions.some((e) => e.topic_id === t.id)) continue;
+        const opt=el('option',t.title); opt.value=t.id; select.append(opt);
+      }
+      select.value=chosen;
+      select.addEventListener('change',() => { filter=select.value; render(); });
+      box.append(select);
+      const visible = questions.filter((e) => chosen === '*' || e.topic_id === chosen).sort((a,b) => {
+        const priority = (e) => {
+          const last = state().exams.findLast((x) => x.id === e.id);
+          return !last ? 0 : last.answer !== last.key ? 1 : 2;
+        };
+        return priority(a)-priority(b) || b.year-a.year || a.number-b.number;
+      });
+      if (!visible.length) box.append(lit('p','Nenhuma questão oficial deste tema no primeiro pacote. Podes escolher outro acima.'));
+      else {
+        const group=el('div',null,'residencia-lista');
+        const activate = (e) => { examActive=e; examResult=null; render(); headingFocus(); };
+        group.append(btn('Treinar próxima questão',() => activate(visible[0]),true));
+        const rest = el('details');
+        rest.append(el('summary','Escolher por edição e número'));
+        for (const e of visible) rest.append(btn(e.year + ' · Q' + e.number,() => activate(e),false));
+        group.append(rest); box.append(group);
+      }
+      const attempts = state().exams;
+      if (attempts.length) box.append(lit('p',attempts.filter((a) => a.answer === a.key).length + '/' + attempts.length
+        + ' respostas certas nas questões oficiais. Essa nota não muda o mapa clínico.'));
     }
     function eventKey(a) { return a.eventId || 'copeiro-' + a.at + '-' + a.caseId; }
     function exportProgress() {
@@ -514,7 +601,8 @@
       render(); renderHistorico(); renderProgresso(); renderHint(activeSubject); headingFocus();
     }
     function setFilter(topic) {
-      if (typeof topic === 'string') { if (topic !== filter) reset(); filter = topic; }
+      if (topic === 'oficiais') { reset(); filter=''; examOpen=true; }
+      else if (typeof topic === 'string') { if (topic !== filter || examOpen) reset(); filter = topic; }
       render();
     }
     function init() {
