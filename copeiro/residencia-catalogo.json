@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "2026-12-09.1",
+  "revision": "2026-12-09.2",
   "scope": {
     "exam": "AMRIGS/ACM",
     "years": [
@@ -207,7 +207,9 @@
       "feedback": {
         "decision": "A hipótese de trabalho é insuficiência cardíaca congestiva, ainda a confirmar.",
         "clue": "Ortopneia e turgência jugular tornam o edema mais compatível com congestão sistêmica.",
-        "contrast": "Edema isolado pode ter origem venosa; não explica bem o conjunto respiratório."
+        "contrast": "Edema isolado pode ter origem venosa; não explica bem o conjunto respiratório.",
+        "study": "Revisa o padrão temporal da dispneia, a definição de ortopneia e o exame da pressão venosa jugular.",
+        "note": "Edema sozinho é inespecífico; se vier com ortopneia e turgência jugular, pensar em congestão."
       },
       "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.2333"
     },
@@ -228,7 +230,9 @@
       "feedback": {
         "decision": "Reidratação oral supervisionada e reavaliação.",
         "clue": "Mais de um sinal de desidratação, mas a criança está alerta e consegue beber.",
-        "contrast": "Letargia, incapacidade de beber e pulso fraco mudariam a gravidade e a via."
+        "contrast": "Letargia, incapacidade de beber e pulso fraco mudariam a gravidade e a via.",
+        "study": "Abre o cartaz do Ministério da Saúde e compara os sinais e o local de manejo nos planos A, B e C.",
+        "note": "Na reavaliação, registra se bebe, como está o estado geral e como está a perfusão."
       },
       "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz"
     },
@@ -249,7 +253,9 @@
       "feedback": {
         "decision": "A regressão indica avaliação do desenvolvimento e da audição, sem fechar diagnóstico nesse encontro.",
         "clue": "A pista é perda de habilidades, diferente de ainda não ter adquirido uma habilidade.",
-        "contrast": "Se nunca houve perda, a trajetória e os demais marcos ajudam a definir a avaliação necessária."
+        "contrast": "Se nunca houve perda, a trajetória e os demais marcos ajudam a definir a avaliação necessária.",
+        "study": "Na Caderneta da Criança, revisa os marcos de comunicação da faixa etária e como registrar a vigilância.",
+        "note": "Pergunta duas coisas: o que a criança ainda não faz e o que ela fazia e deixou de fazer."
       },
       "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta"
     },
@@ -270,7 +276,9 @@
       "feedback": {
         "decision": "Priorizar avaliação de insuficiência cardíaca com congestão.",
         "clue": "Falta de ar noturna que melhora sentada e sinais de congestão dão peso à hipótese.",
-        "contrast": "Descondicionamento isolado não explica bem a dispneia noturna com turgência jugular."
+        "contrast": "Descondicionamento isolado não explica bem a dispneia noturna com turgência jugular.",
+        "study": "Treina descrever a dispneia: ao esforço, ao deitar, com despertar noturno ou em repouso.",
+        "note": "Pergunta o que o paciente precisa fazer para aliviar a falta de ar; o contexto pesa tanto quanto a queixa."
       },
       "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.2333"
     },
@@ -291,7 +299,9 @@
       "feedback": {
         "decision": "É um quadro grave que requer atendimento e estratégia venosa de urgência.",
         "clue": "Letargia, incapacidade de beber e pulso fraco mudam a gravidade.",
-        "contrast": "Se estivesse alerta, bebendo avidamente e com perfusão preservada, a via oral supervisionada seria apropriada no quadro de desidratação sem gravidade."
+        "contrast": "Se estivesse alerta, bebendo avidamente e com perfusão preservada, a via oral supervisionada seria apropriada no quadro de desidratação sem gravidade.",
+        "study": "Compara no cartaz as colunas ‘com desidratação’ e ‘com desidratação grave’; foca nos sinais que te fizeram trocar de plano.",
+        "note": "Não confundir sede com incapacidade de beber. Estado geral e pulso mudam a prioridade."
       },
       "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz"
     },
@@ -312,7 +322,9 @@
       "feedback": {
         "decision": "Avaliar audição, sem perder de vista os demais domínios do desenvolvimento.",
         "clue": "Resposta inconsistente à voz e otites recorrentes tornam a investigação auditiva especialmente relevante.",
-        "contrast": "Perda de habilidades adquiridas demandaria avaliação ampla oportuna; pouca fala, isoladamente, não fecha diagnóstico."
+        "contrast": "Perda de habilidades adquiridas demandaria avaliação ampla oportuna; pouca fala, isoladamente, não fecha diagnóstico.",
+        "study": "Revisa quando o atraso na fala e a resposta inconsistente aos sons indicam avaliação auditiva, mesmo com triagem neonatal anterior.",
+        "note": "Poucas palavras não fecham diagnóstico. Registra reação a sons, trajetória dos marcos e contexto."
       },
       "source_url": "https://publications.aap.org/pediatrics/article/152/3/e2023063288/193755/Hearing-Assessment-in-Infants-Children-and"
     }
