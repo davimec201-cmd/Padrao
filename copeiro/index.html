@@ -10279,7 +10279,8 @@ function inicia() {
   residenciaUI?.init();
   if (residenciaUI) {
     const entradaCaso = new URLSearchParams(location.search).get('residencia');
-    if (entradaCaso === '1') vaiPara('residencia');
+    if (entradaCaso === '1' && new URLSearchParams(location.search).get('questoes') === '1') vaiPara('residencia', 'oficiais');
+    else if (entradaCaso === '1') vaiPara('residencia');
     else if (entradaCaso && /^[a-z0-9-]{1,60}$/.test(entradaCaso)) vaiPara('residencia', entradaCaso);
   }
   if (temLiga() && estado.campeonato.meuNome) sincronizaCampeonato(true);
