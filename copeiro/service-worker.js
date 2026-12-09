@@ -11,7 +11,7 @@
    esperaAVezOuAssume(), mais abaixo.
    ========================================================================= */
 
-const VERSAO = 'copeiro-v25';
+const VERSAO = 'copeiro-v26';
 
 /* Caminhos relativos: assim funciona igual em https://usuario.github.io/repo/copeiro/
    e em qualquer outra pasta, sem precisar ajustar nada. */
@@ -19,6 +19,8 @@ const ARQUIVOS = [
   './',
   './index.html',
   './performance-protocols.js',
+  './residencia-ui.js',
+  './residencia-catalogo.json',
   './manifest.webmanifest',
   './icone-192.png',
   './icone-512.png',
@@ -115,6 +117,15 @@ self.addEventListener('fetch', (evento) => {
 
   // Só interessa GET do mesmo domínio; o resto passa direto.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+
+  if (new URL(req.url).pathname === new URL('./residencia-catalogo.json', self.location.href).pathname) {
+    // O conteúdo editorial muda independentemente do app. A cópia da
+    // instalação segue como reserva; a página valida e salva a última boa.
+    evento.respondWith(fetch(req, {cache:'no-store'}).then(async (res) =>
+      res.ok ? res : ((await caches.match(req, {ignoreSearch:true})) || res)
+    ).catch(async () => (await caches.match(req, {ignoreSearch:true})) || Response.error()));
+    return;
+  }
 
   evento.respondWith(
     caches.match(req, { ignoreSearch: true }).then((guardado) => {
