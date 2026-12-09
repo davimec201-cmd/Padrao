@@ -46,3 +46,18 @@ for (const c of catalog.cases) {
 }
 for (const [topic, p] of phases) assert(p.has('initial') && p.has('review'), topic + ': precisa de caso e retorno');
 console.log(`Catálogo ${catalog.revision}: ${topicIDs.size} temas, ${caseIDs.size} casos, ${phases.size} trilhas. OK.`);
+const officialIDs = new Set();
+for (const q of (catalog.exam_questions ?? [])) {
+  assert(populated(q.id) && !officialIDs.has(q.id), 'questão oficial duplicada');
+  officialIDs.add(q.id);
+  assert(topicIDs.has(q.topic_id) && yearSet.has(q.year));
+  assert(Number.isInteger(q.number) && q.number >= 1 && q.number <= 100);
+  assert(/^[ABCD]$/.test(q.answer_key));
+  for (const field of ['title','feedback']) assert(populated(q[field]));
+  for (const field of ['pdf_url','key_url']) {
+    const url = new URL(q[field]);
+    assert.equal(url.protocol, 'https:');
+    assert.match(url.hash, /^#page=\d+$/);
+  }
+}
+console.log(`${officialIDs.size} questões oficiais referenciadas. OK.`);
