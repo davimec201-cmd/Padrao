@@ -148,7 +148,7 @@
         if (!reply.ok) throw new Error('Catálogo indisponível');
         const next = await reply.json();
         if (!catalogoValido(next)) throw new Error('Catálogo inválido');
-        if (!catalog || next.revision >= catalog.revision) {
+        if (!catalog || next.revision.localeCompare(catalog.revision, 'pt-BR', {numeric:true}) >= 0) {
           const changed = catalog?.revision !== next.revision;
           catalog = next;
           try { localStorage.setItem(STORE, JSON.stringify(next)); } catch (_) {}
