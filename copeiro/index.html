@@ -1483,6 +1483,24 @@ body.sem-animacao .folha-caixa{animation:none}
   .performance-numeros{grid-template-columns:repeat(2,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.performance-progresso{scroll-behavior:auto}}
+/* Caso do Dia: uma linha na tela de foco, detalhes fora dela. */
+.residencia-foco{display:flex;justify-content:center;padding:5px 0 9px}
+.residencia-foco>.bt{min-height:44px;max-width:100%;font-size:.83rem;white-space:normal;text-align:center}
+.residencia-foco [hidden]{display:none!important}
+.residencia-botoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.residencia-lista{display:grid;gap:8px;margin:12px 0}
+.residencia-item{border-top:1px solid var(--linha,var(--suave));padding:10px 0}
+.residencia-item>button,.residencia-item details{margin-top:8px}
+#residenciaPainel select{width:100%;min-height:44px;margin:7px 0;padding:6px;color:var(--tinta);background:var(--card)}
+#residenciaPainel details,#residenciaHistorico details{padding:8px 0}
+#residenciaPainel summary,#residenciaMapa summary,#residenciaHistorico summary{min-height:34px;cursor:pointer}
+#residenciaPainel blockquote,.residencia-explicacao{margin:10px 0;padding:8px 12px;border-left:3px solid var(--primaria);background:var(--papel)}
+#residenciaPainel>button,#residenciaPainel details button{margin:4px 4px 4px 0}
+#residenciaPainel h3{margin:12px 0 6px}
+.residencia-campo,.residencia-alternativa{display:block;margin:8px 0}
+.residencia-campo textarea{display:block;width:100%;margin:4px 0;box-sizing:border-box;font:inherit;color:var(--tinta);background:var(--card);padding:8px;resize:vertical}
+.residencia-alternativa input{margin-right:9px}
+.residencia-explicacao p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -1605,6 +1623,11 @@ body.sem-animacao .folha-caixa{animation:none}
       </div>
     </div>
 
+    <div class="residencia-foco" id="residenciaFoco">
+      <button class="bt bt-fantasma" id="residenciaFocoAbrir" type="button">Caso do Dia</button>
+      <button class="bt bt-fantasma" id="residenciaFocoDica" type="button" hidden></button>
+    </div>
+
     <!-- Pausa curta, intervalo e blocos até o intervalo: ajuste de todo dia,
          então mora aqui e não lá dentro de Configurações. -->
     <div class="cartao cartao-pausas" id="cartaoPausas">
@@ -1702,6 +1725,7 @@ body.sem-animacao .folha-caixa{animation:none}
 
   <!-- ================= TELA: HISTÓRICO ================= -->
   <section class="tela oculto" id="tela-historico">
+    <div class="cartao" id="residenciaHistorico"></div>
     <div class="cartao">
       <h2>Blocos de hoje</h2>
       <p class="sub" id="resumoHoje"></p>
@@ -1728,6 +1752,7 @@ body.sem-animacao .folha-caixa{animation:none}
   <!-- ================= TELA: PROGRESSO ================= -->
   <section class="tela oculto" id="tela-progresso">
 
+    <div class="cartao" id="residenciaMapa"></div>
     <div class="cartao">
       <h2>Contador vitalício</h2>
       <p class="sub">Desde o primeiro bloco. Isso aqui nunca zera.</p>
@@ -2021,6 +2046,9 @@ body.sem-animacao .folha-caixa{animation:none}
 
 
   <!-- ================= TELA: MAIS ================= -->
+  <section class="tela oculto" id="tela-residencia" aria-label="Caso do Dia">
+    <div class="cartao" id="residenciaPainel"></div>
+  </section>
   <section class="tela oculto" id="tela-mais">
     <div class="cartao">
       <div class="faixas faixas-fina" style="margin:-18px -18px 16px"></div>
@@ -2442,6 +2470,7 @@ body.sem-animacao .folha-caixa{animation:none}
 <div class="toaster" id="toaster"></div>
 
 <script src="./performance-protocols.js"></script>
+<script src="./residencia-ui.js"></script>
 <script>
 /* =========================================================================
    COPEIRO — Pomodoro de estudo do Davi
@@ -2668,6 +2697,7 @@ function normalizaPerformance(salvo) {
 function estadoNovo() {
   return {
     versao: 3,
+    residencia: window.CopeiroResidencia?.normaliza() || {mode:'ferias',attempts:[],drafts:{}},
     blocos: [],        // {id, inicio, fim, minutos, assunto, cicloId, cicloNome}
     // Um ciclo É uma Copa: o capítulo do Álbum daquela temporada.
     ciclos: [],        // {id, nome, inicio, fimPrevisto, fimReal|null, congelado|null,
@@ -2718,6 +2748,10 @@ function estadoNovo() {
 }
 
 let estado = estadoNovo();
+const residenciaUI = window.CopeiroResidencia?.create({
+  state: () => estado, save: () => salvaEstado(), today: () => chaveHoje(), day: (at) => chaveDia(at),
+  open: (topic) => vaiPara('residencia', topic), progress: () => vaiPara('progresso')
+});
 
 function carregaEstado() {
   const salvo = Armazem.ler();
@@ -2747,6 +2781,7 @@ function carregaEstado() {
   if (!Array.isArray(estado.campeonato.titulos)) estado.campeonato.titulos = [];
   estado.performance = normalizaPerformance(salvo.performance);
   estado.rio = normalizaRio(salvo.rio);
+  estado.residencia = window.CopeiroResidencia?.normaliza(salvo.residencia) || base.residencia;
   if (!estado.campeonato.meuId) estado.campeonato.meuId = idNovo();
   if (DURACOES.indexOf(estado.prefs.duracao) === -1) estado.prefs.duracao = 30;
   Object.keys(LIMITES).forEach((chave) => { estado.prefs[chave] = limita(chave, estado.prefs[chave]); });
@@ -4440,6 +4475,7 @@ function desenhaTimer() {
   if (t && t.modo === 'foco') assunto.textContent = t.assunto;
   else if (t) assunto.textContent = t.longa ? 'Intervalo grande' : 'Respira';
   else assunto.textContent = assuntoEscolhido();
+  residenciaUI?.renderHint(t?.modo === 'foco' ? t.assunto : assuntoEscolhido());
 
   desenhaBotoesDoTimer();
   document.title = tituloDaTela(telaAtual);
@@ -4564,6 +4600,7 @@ function desenhaHistorico() {
 
   desenhaSemana();
   desenhaListaTudo();
+  residenciaUI?.renderHistorico();
 }
 
 function desenhaSemana() {
@@ -4658,6 +4695,7 @@ function editaAssunto(id) {
 /* ---------- Tela Progresso ---------- */
 
 function desenhaProgresso() {
+  residenciaUI?.renderProgresso();
   const mapa = mapaMinutos();
   const total = totalMinutos();
 
@@ -5718,7 +5756,7 @@ $('#arquivoImportar').addEventListener('change', (ev) => {
     abreModal({
       titulo: 'Importar backup?',
       frase: dados.blocos.length + ' blocos e ' + ((dados.ciclos || []).length) + ' Copas no arquivo.',
-      detalhe: 'Isso substitui todo o histórico deste aparelho, <b>e o álbum vai junto</b>: ' +
+      detalhe: 'Isso substitui todo o histórico deste aparelho, <b>inclusive o progresso clínico e o álbum</b>: ' +
                'figurinha colada e pacote conquistado depois deste backup não voltam. ' +
                'Se tu quer guardar o que tem aqui, exporta antes.',
       botoes: [
@@ -5732,6 +5770,8 @@ $('#arquivoImportar').addEventListener('change', (ev) => {
             estado.prefs = Object.assign({}, padrao.prefs, dados.prefs || {});
             estado.performance = normalizaPerformance(dados.performance);
             estado.rio = normalizaRio(dados.rio);
+            estado.residencia = window.CopeiroResidencia?.normaliza(dados.residencia) || padrao.residencia;
+            residenciaUI?.reset();
             rioAberto = false;
             rioOferecePausa = false;
             // Backup antigo não traz navegação: entra o padrão, e a dica já
@@ -8705,6 +8745,8 @@ const ABAS_NA_BARRA = 3;                 // posições editáveis entre Foco e M
 const TELAS_DO_MAIS = ['mais', 'config', 'abas'];
 
 const MODULOS = [
+  { id:'residencia', rotulo:'Caso do Dia', curto:'Casos', tela:'residencia', grupo:'estudos',
+    descricao:'Treino clínico e revisão ligada ao estudo.', disponivel:() => !!residenciaUI, assinatura:() => '' },
   { id: 'cartas', rotulo: 'Cartas', curto: 'Cartas', tela: 'cartas', grupo: 'estudos',
     descricao: 'Revise as cartas com prazo da temporada.',
     disponivel: () => true,
@@ -9016,6 +9058,7 @@ function vaiPara(nome, extra, doHistorico) {
   $$('.tela').forEach((t) => t.classList.toggle('oculto', t.id !== 'tela-' + nome));
   marcaAbaAtiva();
 
+  if (nome === 'residencia') residenciaUI?.setFilter(typeof extra === 'string' ? extra : undefined);
   if (nome === 'progresso') desenhaComparacao();   // canvas precisa estar visível
   if (nome === 'tabela' && temLiga() && estado.campeonato.meuNome) {
     const velha = !estado.campeonato.em || (Date.now() - estado.campeonato.em) > 300000;
@@ -10232,6 +10275,12 @@ function inicia() {
   preparaOrientacaoDeMais();      // a dica da aba Mais, uma vez só
   ligaArrasteDasVagas();
   leConviteDaURL();               // convite chegando por link
+  residenciaUI?.init();
+  if (residenciaUI) {
+    const entradaCaso = new URLSearchParams(location.search).get('residencia');
+    if (entradaCaso === '1') vaiPara('residencia');
+    else if (entradaCaso && /^[a-z0-9-]{1,60}$/.test(entradaCaso)) vaiPara('residencia', entradaCaso);
+  }
   if (temLiga() && estado.campeonato.meuNome) sincronizaCampeonato(true);
 
   // Primeiro toque em qualquer lugar destrava o áudio no Android
