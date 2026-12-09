@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "revision": "2026-12-09.3",
+  "scope": {
+    "exam": "AMRIGS/ACM",
+    "years": [
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "area": "Pediatria",
+    "total_questions": 100,
+    "source_url": "https://www.amrigs.org.br/prova-edic-anter/",
+    "scope_note": "Ingresso 2023–2027, 20 questões do bloco de Pediatria por edição. A frequência conta questões aplicadas conforme recortes editoriais, incluindo anuladas quando indicado. Não prevê a próxima prova."
+  },
+  "topics": [
+    {
+      "id": "dispneia-adulto",
+      "title": "Dispneia no adulto",
+      "aliases": [
+        "dispneia",
+        "dispneia no adulto",
+        "dispneia no adulto e edema",
+        "dispneia dor torácica e edema",
+        "insuficiência cardíaca",
+        "insuficiência cardiaca",
+        "ic",
+        "falta de ar",
+        "uc xxi",
+        "uc21"
+      ],
+      "frequency": null
+    },
+    {
+      "id": "diarreia-ped",
+      "title": "Diarreia e hidratação infantil",
+      "aliases": [
+        "diarreia",
+        "diarreia infantil",
+        "diarreia pediátrica",
+        "diarreia aguda",
+        "gastroenterite infantil",
+        "hidratação infantil",
+        "desidratação pediátrica",
+        "diarreia e hidratação infantil"
+      ],
+      "frequency": {
+        "editions": [
+          2023,
+          2026,
+          2027
+        ],
+        "references": [
+          "2023 Q66",
+          "2026 Q70",
+          "2027 Q65"
+        ],
+        "question_count": 3,
+        "denominator": 100,
+        "detail": "Diarreia aguda, via de hidratação e eletrólitos: 1/40 nas duas primeiras edições e 2/60 nas três recentes."
+      }
+    },
+    {
+      "id": "linguagem",
+      "title": "Marcos da linguagem",
+      "aliases": [
+        "marcos da linguagem",
+        "desenvolvimento da linguagem",
+        "marcos do desenvolvimento",
+        "desenvolvimento infantil",
+        "puericultura",
+        "desenvolvimento neuropsicomotor",
+        "dnpm"
+      ],
+      "frequency": {
+        "editions": [
+          2024,
+          2025,
+          2027
+        ],
+        "references": [
+          "2024 Q75",
+          "2025 Q67",
+          "2027 Q72"
+        ],
+        "question_count": 3,
+        "denominator": 100,
+        "detail": "O recorte é marcos do desenvolvimento em puericultura (não só linguagem): 1/40 nas duas primeiras edições e 2/60 nas três recentes."
+      }
+    },
+    {
+      "id": "neonatologia",
+      "title": "Neonatologia",
+      "aliases": [
+        "neonatologia",
+        "recém nascido",
+        "recém-nascido",
+        "rn"
+      ],
+      "frequency": {
+        "editions": [
+          2023,
+          2024,
+          2025,
+          2026,
+          2027
+        ],
+        "references": [
+          "2023: 5",
+          "2024: 4",
+          "2025: 5",
+          "2026: 2",
+          "2027: 3"
+        ],
+        "question_count": 19,
+        "denominator": 100,
+        "detail": "Categoria ampla: 9/40 nas duas primeiras e 10/60 nas três recentes. Não representa a incidência de um tópico neonatal específico."
+      }
+    },
+    {
+      "id": "meningite-ped",
+      "title": "Meningite e líquor na infância",
+      "aliases": [
+        "meningite",
+        "meningite pediátrica",
+        "meningite infantil",
+        "líquor pediátrico"
+      ],
+      "frequency": {
+        "editions": [
+          2024,
+          2025,
+          2027
+        ],
+        "references": [
+          "2024 Q61",
+          "2024 Q71",
+          "2025 Q76",
+          "2027 Q78"
+        ],
+        "question_count": 4,
+        "denominator": 100,
+        "detail": "A questão de 2027 inclui líquor em uma assertiva; a contagem não implica quatro questões inteiramente sobre líquor."
+      }
+    },
+    {
+      "id": "convulsao-febril",
+      "title": "Convulsão febril",
+      "aliases": [
+        "convulsão febril",
+        "crise febril",
+        "convulsão febril simples"
+      ],
+      "frequency": {
+        "editions": [
+          2025,
+          2027
+        ],
+        "references": [
+          "2025 Q78",
+          "2027 Q78"
+        ],
+        "question_count": 2,
+        "denominator": 100,
+        "detail": "A questão de 2027 é mista e inclui convulsão febril em uma assertiva."
+      }
+    },
+    {
+      "id": "apendicite-ped",
+      "title": "Apendicite pediátrica",
+      "aliases": [
+        "apendicite pediátrica",
+        "apendicite infantil"
+      ],
+      "frequency": {
+        "editions": [
+          2025,
+          2027
+        ],
+        "references": [
+          "2025 Q74 (anulada)",
+          "2027 Q73"
+        ],
+        "question_count": 2,
+        "denominator": 100,
+        "detail": "Apareceu em 2 edições; somente uma questão teve resposta válida no gabarito final."
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "dispneia-01",
+      "topic_id": "dispneia-adulto",
+      "phase": "initial",
+      "title": "A ladeira",
+      "stem": "Na UBS, um homem de 64 anos relata que a ladeira de casa ficou mais difícil nas últimas duas semanas. No fim do dia, os dois tornozelos incham.",
+      "clue": "Agora ele dorme com três travesseiros porque deitar piora a falta de ar. Ao exame, há turgência jugular.",
+      "question": "Qual hipótese explica melhor o conjunto?",
+      "choices": [
+        "Insuficiência cardíaca congestiva",
+        "Asma isolada",
+        "Insuficiência venosa isolada"
+      ],
+      "answer_index": 0,
+      "feedback": {
+        "decision": "A hipótese de trabalho é insuficiência cardíaca congestiva, ainda a confirmar.",
+        "clue": "Ortopneia e turgência jugular tornam o edema mais compatível com congestão sistêmica.",
+        "contrast": "Edema isolado pode ter origem venosa; não explica bem o conjunto respiratório.",
+        "study": "Revisa o padrão temporal da dispneia, a definição de ortopneia e o exame da pressão venosa jugular.",
+        "note": "Edema sozinho é inespecífico; se vier com ortopneia e turgência jugular, pensar em congestão."
+      },
+      "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.2333"
+    },
+    {
+      "id": "diarreia-01",
+      "topic_id": "diarreia-ped",
+      "phase": "initial",
+      "title": "Três dias de diarreia",
+      "stem": "Criança de 3 anos com diarreia aguda. Está irritada, com olhos fundos e boca seca.",
+      "clue": "Ela está alerta, bebe com avidez e não há sinais de choque.",
+      "question": "Qual o próximo passo no caso simulado?",
+      "choices": [
+        "Mandar pra casa só com orientações, sem reavaliar no serviço",
+        "Oferecer solução de reidratação oral no serviço e reavaliar",
+        "Iniciar reidratação venosa por quadro de choque"
+      ],
+      "answer_index": 1,
+      "feedback": {
+        "decision": "Reidratação oral supervisionada e reavaliação.",
+        "clue": "Mais de um sinal de desidratação, mas a criança está alerta e consegue beber.",
+        "contrast": "Letargia, incapacidade de beber e pulso fraco mudariam a gravidade e a via.",
+        "study": "Abre o cartaz do Ministério da Saúde e compara os sinais e o local de manejo nos planos A, B e C.",
+        "note": "Na reavaliação, registra se bebe, como está o estado geral e como está a perfusão."
+      },
+      "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz"
+    },
+    {
+      "id": "linguagem-01",
+      "topic_id": "linguagem",
+      "phase": "initial",
+      "title": "Palavras que sumiram",
+      "stem": "Na puericultura, a família de uma criança de 20 meses diz que ela usa poucas palavras. A criança aponta para pedir um objeto.",
+      "clue": "Ela falava palavras que deixou de usar e parou de mostrar brinquedos que antes compartilhava.",
+      "question": "Qual é a melhor interpretação inicial?",
+      "choices": [
+        "É variação da idade e não precisa avaliação",
+        "O relato já fecha diagnóstico de autismo",
+        "Há perda de habilidades adquiridas; investigar desenvolvimento e audição oportunamente"
+      ],
+      "answer_index": 2,
+      "feedback": {
+        "decision": "A regressão indica avaliação do desenvolvimento e da audição, sem fechar diagnóstico nesse encontro.",
+        "clue": "A pista é perda de habilidades, diferente de ainda não ter adquirido uma habilidade.",
+        "contrast": "Se nunca houve perda, a trajetória e os demais marcos ajudam a definir a avaliação necessária.",
+        "study": "Na Caderneta da Criança, revisa os marcos de comunicação da faixa etária e como registrar a vigilância.",
+        "note": "Pergunta duas coisas: o que a criança ainda não faz e o que ela fazia e deixou de fazer."
+      },
+      "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta"
+    },
+    {
+      "id": "dispneia-02",
+      "topic_id": "dispneia-adulto",
+      "phase": "review",
+      "title": "O retorno da feira",
+      "stem": "Mulher de 72 anos diminuiu as caminhadas no último mês por fadiga e falta de ar. A família pergunta se é só perda de condicionamento.",
+      "clue": "Ela desperta ofegante e precisa sentar para aliviar. O exame mostra turgência jugular e edema novo.",
+      "question": "Qual hipótese precisa ser priorizada?",
+      "choices": [
+        "Rinite alérgica isolada",
+        "Insuficiência cardíaca com congestão",
+        "Descondicionamento isolado"
+      ],
+      "answer_index": 1,
+      "feedback": {
+        "decision": "Priorizar avaliação de insuficiência cardíaca com congestão.",
+        "clue": "Falta de ar noturna que melhora sentada e sinais de congestão dão peso à hipótese.",
+        "contrast": "Descondicionamento isolado não explica bem a dispneia noturna com turgência jugular.",
+        "study": "Treina descrever a dispneia: ao esforço, ao deitar, com despertar noturno ou em repouso.",
+        "note": "Pergunta o que o paciente precisa fazer para aliviar a falta de ar; o contexto pesa tanto quanto a queixa."
+      },
+      "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.2333"
+    },
+    {
+      "id": "diarreia-02",
+      "topic_id": "diarreia-ped",
+      "phase": "review",
+      "title": "Não consegue beber",
+      "stem": "Lactente de 18 meses retorna por diarreia e vômitos. A família diz que agora não aceita líquidos.",
+      "clue": "Está letárgico, não consegue beber e o pulso periférico está muito fraco.",
+      "question": "Qual é a prioridade no caso simulado?",
+      "choices": [
+        "Reconhecer desidratação grave e iniciar avaliação e reidratação venosa de urgência",
+        "Orientar solução oral apenas em casa",
+        "Oferecer soro por via oral no serviço como única medida inicial"
+      ],
+      "answer_index": 0,
+      "feedback": {
+        "decision": "É um quadro grave que requer atendimento e estratégia venosa de urgência.",
+        "clue": "Letargia, incapacidade de beber e pulso fraco mudam a gravidade.",
+        "contrast": "Se estivesse alerta, bebendo avidamente e com perfusão preservada, a via oral supervisionada seria apropriada no quadro de desidratação sem gravidade.",
+        "study": "Compara no cartaz as colunas ‘com desidratação’ e ‘com desidratação grave’; foca nos sinais que te fizeram trocar de plano.",
+        "note": "Não confundir sede com incapacidade de beber. Estado geral e pulso mudam a prioridade."
+      },
+      "source_url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz"
+    },
+    {
+      "id": "linguagem-02",
+      "topic_id": "linguagem",
+      "phase": "review",
+      "title": "Chamaram de longe",
+      "stem": "Criança de 21 meses fala poucas palavras e tem história de otites recorrentes. Continua brincando e apontando.",
+      "clue": "Não perdeu habilidades, mas responde pouco à voz quando não vê quem está falando.",
+      "question": "Qual avaliação ganha prioridade entre estas opções?",
+      "choices": [
+        "Esperar começar a escola sem investigação",
+        "Concluir autismo apenas pelo número de palavras",
+        "Avaliar a audição e manter a vigilância do desenvolvimento"
+      ],
+      "answer_index": 2,
+      "feedback": {
+        "decision": "Avaliar audição, sem perder de vista os demais domínios do desenvolvimento.",
+        "clue": "Resposta inconsistente à voz e otites recorrentes tornam a investigação auditiva especialmente relevante.",
+        "contrast": "Perda de habilidades adquiridas demandaria avaliação ampla oportuna; pouca fala, isoladamente, não fecha diagnóstico.",
+        "study": "Revisa quando o atraso na fala e a resposta inconsistente aos sons indicam avaliação auditiva, mesmo com triagem neonatal anterior.",
+        "note": "Poucas palavras não fecham diagnóstico. Registra reação a sons, trajetória dos marcos e contexto."
+      },
+      "source_url": "https://publications.aap.org/pediatrics/article/152/3/e2023063288/193755/Hearing-Assessment-in-Infants-Children-and"
+    }
+  ],
+  "exam_questions": [
+    {
+      "id": "amrigs-2026-q70",
+      "topic_id": "diarreia-ped",
+      "year": 2026,
+      "number": 70,
+      "title": "Diarreia aguda",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2026/06/Prova-AMB-AMRIGS-2025.pdf#page=20",
+      "answer_key": "A",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2026/06/Gabarito-Definitivo-AD-e-Resp.-Recursos-2025.pdf#page=25",
+      "feedback": "Compare estado mental e perfusão antes de escolher a via e o local de hidratação."
+    },
+    {
+      "id": "amrigs-2027-q65",
+      "topic_id": "diarreia-ped",
+      "year": 2027,
+      "number": 65,
+      "title": "Vômitos e diarreia",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=17",
+      "answer_key": "B",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Esta é sobre desidratação hipernatrêmica. Separe o reconhecimento da gravidade do planejamento de correção do sódio."
+    },
+    {
+      "id": "amrigs-2023-q66",
+      "topic_id": "diarreia-ped",
+      "year": 2023,
+      "number": 66,
+      "title": "Diarreia e eletrólitos",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2023/08/Prova-AMB-AMRIGS-2022.pdf#page=16",
+      "answer_key": "A",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2023/08/Gabarito-Definitivo-2022.pdf#page=1",
+      "feedback": "Não deixe o distúrbio eletrolítico sumir atrás do rótulo de gastroenterite; relacione as perdas ao achado do caso."
+    },
+    {
+      "id": "amrigs-2025-q67",
+      "topic_id": "linguagem",
+      "year": 2025,
+      "number": 67,
+      "title": "Acompanhamento na puericultura",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=18",
+      "answer_key": "B",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "O desafio é comparar com os marcos da faixa etária. Veja se a habilidade ausente já pertencia à faixa anterior."
+    },
+    {
+      "id": "amrigs-2027-q72",
+      "topic_id": "linguagem",
+      "year": 2027,
+      "number": 72,
+      "title": "Consulta aos 18 meses",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=19",
+      "answer_key": "C",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Avalie linguagem, compreensão e desenvolvimento motor separadamente. Um domínio preservado não resolve a avaliação dos demais."
+    },
+    {
+      "id": "amrigs-2024-q75",
+      "topic_id": "linguagem",
+      "year": 2024,
+      "number": 75,
+      "title": "Marcos por idade",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-2023.pdf#page=19",
+      "answer_key": "D",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Gabarito-2023.pdf#page=1",
+      "feedback": "Para revisar, organize os marcos por idade e por domínio, em vez de decorar a ordem das alternativas."
+    },
+    {
+      "id": "amrigs-2027-q62",
+      "topic_id": "neonatologia",
+      "year": 2027,
+      "number": 62,
+      "title": "Recém-nascido nas primeiras horas",
+      "pdf_url": "https://arquivos.qconcursos.com/prova/arquivo_prova/166076/imas-sc-2026-imas-sc-residencia-medica-acesso-direto-prova.pdf#page=16",
+      "answer_key": "D",
+      "key_url": "https://concursos-publicacoes.s3.amazonaws.com/1111/publico/1111_Edital_24-2026_GabaritosDefinitivosdasProvasTO-AcessoDiretoeAutoavaliaAAo_6b1713771fabd.pdf?idpub=511372#page=51",
+      "feedback": "Os sintomas mudam a escolha da via. Compare as situações assintomática e sintomática em uma referência atual de Neonatologia."
+    },
+    {
+      "id": "amrigs-2025-q76",
+      "topic_id": "meningite-ped",
+      "year": 2025,
+      "number": 76,
+      "title": "Interpretação de líquor",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=21",
+      "answer_key": "B",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "Compare glicose no líquor com a glicemia e combine diferencial celular, proteínas e contexto. Não conclua por um valor isolado."
+    },
+    {
+      "id": "amrigs-2025-q78",
+      "topic_id": "convulsao-febril",
+      "year": 2025,
+      "number": 78,
+      "title": "Crise com febre",
+      "pdf_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Prova-Acesso-Direto.pdf#page=21",
+      "answer_key": "D",
+      "key_url": "https://www.amrigs.org.br/wp-content/uploads/2024/06/Edital_Gabarito_Definitivo_AcessoDireto.pdf#page=1",
+      "feedback": "Ao revisar, separe duração, focalidade, recorrência e exclusões diagnósticas. A febre sozinha não classifica a crise."
+    }
+  ]
+}
