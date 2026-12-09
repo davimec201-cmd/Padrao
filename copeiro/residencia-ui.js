@@ -43,7 +43,7 @@
     const attempts = (Array.isArray(d.attempts) ? d.attempts : []).flatMap((a) => {
       if (!obj(a) || !str(a.caseId) || !str(a.topicId) || !Number.isFinite(a.at) || !DATE.test(a.day) || !Number.isFinite(Date.parse(a.day))) return [];
       const out = {};
-      for (const field of ['eventId','caseId','topicId','caseTitle','topicTitle','revision','initial','final','reason']) out[field] = clip(a[field], 700);
+      for (const field of ['eventId','caseId','topicId','caseTitle','topicTitle','revision','initial','final','reason','study','note']) out[field] = clip(a[field], 700);
       for (const field of ['assisted','decision','clue','reasoning']) out[field] = a[field] === true;
       return [Object.assign(out, {at:a.at, day:a.day, choice:Number.isInteger(a.choice) ? a.choice : null})];
     }).sort((a,b) => a.at - b.at);
@@ -128,11 +128,11 @@
   function create(api) {
     const q = (id) => document.getElementById(id);
     let catalog = null, pedido = false, erro = false, ultimaConsulta = 0;
-    let filter = '', current = null, draft = null, selected = null, finished = false, ava = null;
+    let filter = '', current = null, draft = null, selected = null, finished = false, ava = null, mastered = false;
     let activeSubject = '';
     const state = () => api.state().residencia;
     const today = () => api.today();
-    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; };
+    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; mastered=false; };
     const save = () => { api.save(); };
     const panel = () => q('residenciaPainel');
     const titleFor = (id) => catalog?.topics.find((t) => t.id === id)?.title || id;
@@ -226,6 +226,7 @@
         const detail = el('details');
         detail.append(el('summary', a.day.split('-').reverse().join('/') + ' · ' + label + ' · ' + sum));
         if (a.caseTitle) detail.append(lit('p',a.caseTitle));
+        if (a.note) detail.append(lit('p','Pra anotar: ' + a.note));
         for (const [k,v] of [['Hipótese inicial',a.initial],['Decisão',a.final],['Minha justificativa',a.reason]]) {
           if (v) detail.append(lit('p',k + ': ' + v));
         }
@@ -370,6 +371,7 @@
         entries.push({eventId:clip(a.id,200),caseId:c.id,topicId:c.topic_id,caseTitle:c.title,topicTitle:titleFor(c.topic_id),
           at,day:DATE.test(a.day || '') && Number.isFinite(Date.parse(a.day)) ? a.day : api.day(at),revision:clip(a.catalog_revision,80),
           initial:clip(a.guess,700),final:clip(a.final,700),reason:clip(a.reasoning,700),assisted:a.assisted===true,
+          note:clip(c.feedback.note,700),study:clip(c.feedback.study,700),
           decision:a.decision===true || a.correct===true,clue:a.clue===true,reasoning:a.justification===true,
           choice:Number.isInteger(a.choice_index) ? a.choice_index : null});
       }
@@ -459,7 +461,21 @@
         const line = el('p'); line.append(el('strong',h + ': '),document.createTextNode(p)); feedback.append(line);
       }
       if (selected !== null) feedback.append(lit('p',selected === c.answer_index ? 'Alternativa correta.' : 'Alternativa esperada: ' + c.choices[c.answer_index]));
-      feedback.append(link('Referência clínica',c.source_url));
+      const study = Array.isArray(c.feedback.study) ? c.feedback.study.filter(str).join(' · ')
+        : clip(c.feedback.study, 700);
+      const note = clip(c.feedback.note, 700);
+      const guide = el('details');
+      guide.append(el('summary',finished && !mastered
+        ? 'O que revisar agora' : 'O que estudar'));
+      if (study) guide.append(lit('p',study));
+      else guide.append(lit('p','Revê a pista que mais pesou e compara com o cenário que mudaria a decisão.'));
+      if (note) {
+        const hint = el('p');
+        hint.append(el('strong','Pra anotar: '),document.createTextNode(note));
+        guide.append(hint);
+      }
+      guide.append(link('Referência clínica',c.source_url));
+      feedback.append(guide);
       box.append(feedback);
       if (finished) {
         box.append(lit('p',ava));
@@ -486,12 +502,14 @@
         eventId:global.crypto?.randomUUID?.() || 'copeiro-' + Date.now() + '-' + current.id,
         caseId:current.id, topicId:current.topic_id, caseTitle:current.title, topicTitle:titleFor(current.topic_id),
         at:Date.now(), day:today(), revision:draft.revision, initial:draft.initial, final:draft.final, reason:draft.reason,
-        choice:selected, assisted:draft.assisted, decision, clue, reasoning
+        choice:selected, assisted:draft.assisted, decision, clue, reasoning,
+        note:clip(current.feedback.note,700),study:clip(current.feedback.study,700)
       });
       delete s.drafts[current.id];
       save();
       const score = xpFor(s.attempts) - before;
-      ava = score ? 'Tentativa registrada · +' + score + ' XP.' : 'Tentativa registrada · sem XP repetido.';
+      mastered = !draft.assisted && decision && clue && reasoning;
+      ava = (score ? 'Tentativa registrada · +' + score + ' XP.' : 'Tentativa registrada · sem XP repetido.') + (mastered ? ' 3/3 sem ajuda.' : '');
       finished = true;
       render(); renderHistorico(); renderProgresso(); renderHint(activeSubject); headingFocus();
     }
