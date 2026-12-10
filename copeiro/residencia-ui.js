@@ -77,6 +77,19 @@
     const found = catalog.topics.filter((t) => [t.title,...t.aliases].some((s) => normalize(s) === key));
     return found.length === 1 ? found[0] : null;
   }
+  function schoolFor(catalog, subject) {
+    const key = normalize(subject);
+    if (!key) return null;
+    return (catalog?.school_tracks || []).find((t) => normalize(t.title.replace(/,/g,'')) === normalize(String(subject).replace(/,/g,'')) || (t.aliases || []).some(a => normalize(a) === key)) || null;
+  }
+  function areaReport(catalog, picks) {
+    const lastById = new Map(picks.map(a => [a.id,a]));
+    return (catalog?.scope?.areas || []).map(a => {
+      const eligible = catalog.exam_questions.filter(e => e.area_id === a.id);
+      const tried = eligible.map(e => lastById.get(e.id)).filter(Boolean);
+      return { ...a, eligible:eligible.length, tried:tried.length, correct:tried.filter(x => x.answer === x.key).length };
+    });
+  }
   function status(attempts, topic) {
     const rows = attempts.filter((a) => a.topicId === topic);
     if (!rows.length) return 'Não treinado';
@@ -142,10 +155,10 @@
     let catalog = null, pedido = false, erro = false, ultimaConsulta = 0;
     let filter = '', current = null, draft = null, selected = null, finished = false, ava = null, mastered = false;
     let activeSubject = '';
-    let examOpen = false, examActive = null, examResult = null;
+    let examOpen = false, examActive = null, examResult = null, examArea='*', examTopic='';
     const state = () => api.state().residencia;
     const today = () => api.today();
-    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; mastered=false; examOpen=false; examActive=null; examResult=null; };
+    const reset = () => { current=null; draft=null; selected=null; finished=false; ava=null; mastered=false; examOpen=false; examActive=null; examResult=null; examArea='*'; examTopic=''; };
     const save = () => { api.save(); };
     const panel = () => q('residenciaPainel');
     const titleFor = (id) => catalog?.topics.find((t) => t.id === id)?.title || id;
@@ -182,7 +195,7 @@
       if (!t?.frequency) return '';
       const f = t.frequency;
       return f.editions.length + ' de ' + catalog.scope.years.length + ' edições · '
-        + f.question_count + '/' + f.denominator + ' questões de ' + catalog.scope.area;
+        + f.question_count + '/' + f.denominator + ' questões de ' + (f.area_title || catalog.scope.area);
     }
     function frequencyDetails(t) {
       if (!t?.frequency) return null;
@@ -200,7 +213,10 @@
       const box = q('residenciaFoco');
       if (!hint || !box) return;
       const t = topicFor(catalog, subject);
-      const label = t?.frequency ? 'AMRIGS Pediatria · ' + t.frequency.editions.length + '/' + catalog.scope.years.length + ' edições · ' + t.frequency.question_count + '/' + t.frequency.denominator + ' questões' : '';
+      const school = schoolFor(catalog,subject);
+      const area = catalog?.scope?.areas?.find(a => a.id === t?.area_id);
+      const label = t?.frequency ? 'AMRIGS ' + (area?.short || catalog.scope.area) + ' · ' + t.frequency.editions.length + '/' + catalog.scope.years.length + ' edições · ' + t.frequency.question_count + '/' + t.frequency.denominator + ' questões'
+        : school ? 'AMRIGS · ver temas desta unidade' : '';
       if (hint.textContent !== label) hint.textContent = label;
       hint.hidden = !label;
       const b = q('residenciaFocoAbrir');
@@ -220,7 +236,8 @@
       input.insertAdjacentElement('afterend',hint);
       const paint = () => {
         const t = topicFor(catalog,input.value);
-        hint.textContent = t?.frequency ? t.title + ' · ' + frequency(t) + ' na AMRIGS.' : '';
+        hint.textContent = t?.frequency ? t.title + ' · ' + frequency(t) + ' na AMRIGS.'
+          : schoolFor(catalog,input.value) ? 'Há temas desta unidade nas cinco edições analisadas. Veja as referências no Caso do Dia.' : '';
         hint.hidden = !hint.textContent;
       };
       input.addEventListener('input',paint);
@@ -267,7 +284,8 @@
       block.append(lit('p','XP registra participação; o domínio considera a decisão, a pista e a justificativa sem ajuda.'));
       if (!catalog) return;
       const list = el('div', null,'residencia-lista');
-      for (const t of catalog.topics) {
+      const caseTopics = new Set(catalog.cases.map(c => c.topic_id));
+      for (const t of catalog.topics.filter(t => caseTopics.has(t.id))) {
         const wrap = el('div',null,'residencia-item');
         const label = status(s.attempts,t.id);
         wrap.append(el('strong', t.title + ' · ' + label));
@@ -286,6 +304,28 @@
         list.append(wrap);
       }
       block.append(list);
+      const overall = areaReport(catalog,s.exams);
+      if (overall.length) {
+        const overview = el('details');
+        overview.append(el('summary','Progresso na prova inteira'));
+        renderAreas(overview,overall);
+        overview.append(lit('p','Acerto usa a última tentativa de cada questão, não é estimativa da tua nota na prova.'));
+        block.append(overview);
+      }
+    }
+    function renderAreas(box, report) {
+      const rows=el('div',null,'residencia-lista');
+      for (const a of report) {
+        const row = el('div',null,'residencia-item');
+        row.append(el('strong',a.title),lit('p',a.questions_per_edition + '/100 na prova · ' +
+          (a.tried ? a.correct + '/' + a.tried + ' certas no treino' : 'Ainda sem tentativas')));
+        const bar = el('progress');
+        bar.max = Math.max(1,a.eligible); bar.value = a.tried;
+        bar.setAttribute('aria-label',a.tried + ' de ' + a.eligible + ' questões já vistas em ' + a.title);
+        row.append(bar);
+        rows.append(row);
+      }
+      box.append(rows);
     }
     function render() {
       const box = panel();
@@ -297,8 +337,8 @@
       const xp = xpFor(s.attempts);
       const lv = levelFor(xp);
       box.append(el('h2','Caso do Dia'),lit('p','Raciocínio clínico em poucos minutos · Nível ' + lv.level + ' · ' + xp + ' XP'));
-      if (catalog?.exam_questions?.length) box.append(btn('Questões oficiais',() => {
-        examOpen = true; render(); headingFocus();
+      if (catalog?.exam_questions?.length) box.append(btn('Questões oficiais · 5 áreas',() => {
+        examOpen = true; examArea='*'; examTopic=filter === '*' ? '' : filter; render(); headingFocus();
       },false));
       const modes = el('div',null,'residencia-botoes');
       modes.setAttribute('role','group'); modes.setAttribute('aria-label','Ritmo de estudo');
@@ -308,13 +348,23 @@
       }
       box.append(modes);
       box.append(lit('p',s.mode === 'ferias'
-        ? 'Treino livre: experimenta casos e revisões de qualquer tema. Não tem meta obrigatória.'
+        ? 'Férias: pratique a prova inteira ou revise um caso. Sem meta obrigatória.'
         : 'Um caso curto ligado ao teu assunto de Foco. Se não houver correspondência, o teu estudo segue sem sugestão.'));
       if (!catalog) {
         box.append(lit('p',erro ? 'Sem catálogo salvo. Abre com internet uma vez pra baixar os casos.' : 'Carregando catálogo compartilhado…'));
         box.append(btn('Tentar de novo',() => refresh(true),false)); return;
       }
       box.append(lit('p',erro ? 'Usando o catálogo salvo neste aparelho.' : 'Mesmo catálogo do Plantão UPA'));
+      const school = schoolFor(catalog,activeSubject);
+      if (school && (filter === '' || filter === 'uc-' + school.id)) {
+        const crosswalk=el('details');
+        crosswalk.append(el('summary','Tua UC na AMRIGS'));
+        crosswalk.append(lit('p',school.title + ' · tópicos relacionados no plano de referência da 7ª fase. Não é a frequência da UC inteira.'));
+        for (const topic of catalog.topics.filter(t => school.topic_ids.includes(t.id))) {
+          crosswalk.append(btn(topic.title,() => { examOpen=true; examArea='*'; examTopic=topic.id; render(); headingFocus(); },false));
+        }
+        box.append(crosswalk);
+      }
       const chosen = filter === '*' ? null : catalog.topics.find((t) => t.id === filter) || (s.mode === 'semestre' ? topicFor(catalog,activeSubject) : null);
       const select = el('select');
       select.setAttribute('aria-label','Tema dos casos');
@@ -322,7 +372,7 @@
       if (s.mode === 'semestre') {
         const active = el('option','Tema do bloco de estudo'); active.value = ''; select.append(active);
       }
-      for (const t of catalog.topics) {
+      for (const t of catalog.topics.filter(t => t.id === chosen?.id || catalog.cases.some(c => c.topic_id === t.id))) {
         const option = el('option',t.title); option.value = t.id; select.append(option);
       }
       select.value = chosen?.id || (filter === '*' || s.mode === 'ferias' ? '*' : '');
@@ -400,6 +450,7 @@
         box.append(group); return;
       }
       const questions = catalog.exam_questions;
+      if (catalog.scope.areas?.length) return renderIntegralExam(box);
       const currentTopic = filter !== '*' && (catalog.topics.find((t) => t.id === filter) || topicFor(catalog,activeSubject));
       const chosen = currentTopic?.id || '*';
       const select = el('select');
@@ -432,6 +483,75 @@
       const attempts = state().exams;
       if (attempts.length) box.append(lit('p',attempts.filter((a) => a.answer === a.key).length + '/' + attempts.length
         + ' respostas certas nas questões oficiais. Essa nota não muda o mapa clínico.'));
+    }
+    function renderIntegralExam(box) {
+      const s=state();
+      const questions=catalog.exam_questions;
+      const report=areaReport(catalog,s.exams);
+      box.append(lit('p','Prova inteira: 100 questões, 20 por área. Pediatria é o objetivo, não o único bloco.'));
+      const goal=el('details');
+      goal.append(el('summary','Meta e equilíbrio da prova'));
+      for (const alvo of catalog.scope.targets || []) goal.append(lit('p',alvo));
+      renderAreas(goal,report);
+      goal.append(lit('p','Banco: ' + questions.length + ' questões com gabarito válido. Não inclui anuladas. Acerto usa a última tentativa em cada questão.'));
+      box.append(goal);
+
+      const area = el('select');
+      area.setAttribute('aria-label','Área da prova');
+      const all = el('option','Geral · rodízio de 5 áreas'); all.value='*'; area.append(all);
+      for (const a of report) { const opt=el('option',a.title); opt.value=a.id; area.append(opt); }
+      area.value=examArea;
+      area.addEventListener('change',() => { examArea=area.value; examTopic=''; render(); });
+      box.append(area);
+      const byArea = questions.filter(e => examArea==='*' || e.area_id===examArea);
+      const filtered = examTopic ? byArea.filter(e => e.topic_id===examTopic) : byArea;
+      const filterBox=el('details');
+      filterBox.append(el('summary','Filtrar tema e edição'));
+      const selector=el('select'); selector.setAttribute('aria-label','Tema das questões oficiais');
+      const any=el('option','Todos os temas'); any.value=''; selector.append(any);
+      const topicsAvailable = new Set(byArea.map(e => e.topic_id));
+      for (const t of catalog.topics.filter(t => t.id===examTopic || topicsAvailable.has(t.id))) {
+        const choice=el('option',t.title); choice.value=t.id; selector.append(choice);
+      }
+      selector.value=examTopic; selector.addEventListener('change',() => { examTopic=selector.value; render(); });
+      filterBox.append(selector);
+      // A lista manual tem edição separada pra poupar rolagem e ainda oferecer o banco completo.
+      const years=el('select'); years.setAttribute('aria-label','Edição para escolha manual');
+      for (const y of catalog.scope.years.slice().reverse()) { const opt=el('option','Ingresso ' + y); opt.value=String(y); years.append(opt); }
+      const manual=el('select'); manual.setAttribute('aria-label','Questão por edição e número');
+      const paintManual=() => {
+        manual.replaceChildren();
+        for (const e of filtered.filter(e => e.year===Number(years.value)).sort((a,b) => a.number-b.number)) {
+          const opt=el('option','Q' + e.number + ' · ' + (report.find(a=>a.id===e.area_id)?.short || e.area_id));
+          opt.value=e.id; manual.append(opt);
+        }
+        manual.disabled = !manual.options.length;
+      };
+      years.addEventListener('change',paintManual); paintManual();
+      const openQuestion = (e) => { if (!e) return; examActive=e; examResult=null; render(); headingFocus(); };
+      filterBox.append(years,manual,btn('Abrir questão escolhida',() => openQuestion(filtered.find(e => e.id===manual.value)),false));
+      const topic = catalog.topics.find(t=>t.id===examTopic);
+      if (examTopic && topic) {
+        const evidence=frequencyDetails(topic);
+        if(evidence)box.append(evidence);
+      }
+      if (filtered.length) {
+        let next = filtered;
+        if (examArea==='*' && !examTopic) {
+          const worst = report.slice().sort((a,b) => a.tried-b.tried ||
+            (a.tried ? a.correct/a.tried : 0) - (b.tried ? b.correct/b.tried : 0))[0];
+          const bucket = next.filter(e=>e.area_id===worst?.id);
+          if(bucket.length) next=bucket;
+        }
+        const last=new Map(s.exams.map(a=>[a.id,a]));
+        const rank=e=>{ const a=last.get(e.id);return !a?0:a.answer!==a.key?1:2; };
+        const suggested = next.slice().sort((a,b)=>rank(a)-rank(b) || b.year-a.year || a.number-b.number)[0];
+        box.append(btn('Treinar próxima questão',() => openQuestion(suggested),true));
+        const a=report.find(x=>x.id===suggested.area_id);
+        box.append(lit('p',a.title + ' · ingresso ' + suggested.year + ' · questão ' + suggested.number));
+      } else box.append(lit('p','Nenhuma questão oficial neste recorte. Escolhe outro tema ou área.'));
+      if (examTopic) filterBox.open = true;
+      box.append(filterBox);
     }
     function eventKey(a) { return a.eventId || 'copeiro-' + a.at + '-' + a.caseId; }
     function exportProgress() {
@@ -602,13 +722,18 @@
     }
     function setFilter(topic) {
       if (topic === 'oficiais') { reset(); filter=''; examOpen=true; }
+      else if (typeof topic==='string' && topic.startsWith('treinar-')) { reset(); examTopic=topic.slice(8); examOpen=true; }
       else if (typeof topic === 'string') { if (topic !== filter || examOpen) reset(); filter = topic; }
       render();
     }
     function init() {
       try { const cached=JSON.parse(localStorage.getItem(STORE) || 'null'); if (catalogoValido(cached)) catalog=cached; } catch (_) {}
       q('residenciaFocoAbrir')?.addEventListener('click',() => api.open(topicFor(catalog,activeSubject)?.id || ''));
-      q('residenciaFocoDica')?.addEventListener('click',() => api.open(topicFor(catalog,activeSubject)?.id || ''));
+      q('residenciaFocoDica')?.addEventListener('click',() => {
+        const topic=topicFor(catalog,activeSubject);
+        if (topic && !catalog?.cases.some(c=>c.topic_id===topic.id)) api.open('treinar-'+topic.id);
+        else api.open(topic?.id || '');
+      });
       q('residenciaVoltarFoco')?.addEventListener('click',() => api.focus());
       document.addEventListener('visibilitychange',() => { if (document.visibilityState === 'visible') refresh(false); });
       global.addEventListener('focus',() => refresh(false));
@@ -618,5 +743,5 @@
     return {init, setFilter, renderHint, renderHistorico, renderProgresso, focusPicker, reset};
   }
 
-  global.CopeiroResidencia = {create, normaliza, catalogoValido, normalize, topicFor, status, xpFor, levelFor, queue};
+  global.CopeiroResidencia = {create, normaliza, catalogoValido, normalize, topicFor, schoolFor, areaReport, status, xpFor, levelFor, queue};
 })(typeof window === 'undefined' ? globalThis : window);
