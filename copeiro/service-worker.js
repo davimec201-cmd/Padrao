@@ -11,13 +11,20 @@
    esperaAVezOuAssume(), mais abaixo.
    ========================================================================= */
 
-const VERSAO = 'copeiro-v27';
+const VERSAO = 'copeiro-v28';
 
 /* Caminhos relativos: assim funciona igual em https://usuario.github.io/repo/copeiro/
    e em qualquer outra pasta, sem precisar ajustar nada. */
 const ARQUIVOS = [
   './',
   './index.html',
+  './arena.css',
+  './assets/arena/barlow-condensed-latin-600-normal.woff2',
+  './assets/arena/barlow-condensed-latin-700-normal.woff2',
+  './assets/arena/roboto-latin-400-normal.woff2',
+  './assets/arena/roboto-latin-700-normal.woff2',
+  './assets/focus/arena-torcida.svg',
+  './assets/focus/arena-bandeira.svg',
   './performance-protocols.js',
   './residencia-ui.js',
   './residencia-catalogo.json',
