@@ -1503,6 +1503,7 @@ body.sem-animacao .folha-caixa{animation:none}
 .residencia-explicacao p{margin:6px 0}
 </style>
 <link rel="stylesheet" href="./arena.css">
+<link rel="stylesheet" href="./progresso.css">
 </head>
 <body>
 
@@ -1774,67 +1775,108 @@ body.sem-animacao .folha-caixa{animation:none}
   <!-- ================= TELA: PROGRESSO ================= -->
   <section class="tela oculto" id="tela-progresso">
 
-    <div class="cartao" id="residenciaMapa"></div>
-    <div class="cartao">
-      <h2>Contador vitalício</h2>
-      <p class="sub">Desde o primeiro bloco. Isso aqui nunca zera.</p>
-      <div class="numeros">
-        <div class="numero destaque"><b id="vitalicioHoras">0h</b><span>horas copadas</span></div>
-        <div class="numero"><b id="vitalicioBlocos">0</b><span>blocos</span></div>
-        <div class="numero"><b id="vitalicioDias">0</b><span>dias com estudo</span></div>
-      </div>
-      <div class="marcos" id="marcos"></div>
-      <p class="sub" id="proximoMarco" style="margin-top:12px"></p>
+    <div class="pg-topo">
+      <h2>Progresso</h2>
+      <button class="bt pg-link" data-ir="historico">Histórico</button>
+    </div>
+    <div class="pg-abas" role="tablist" aria-label="Progresso">
+      <button role="tab" id="abaGeral" aria-controls="pgGeral" aria-selected="true">Visão geral</button>
+      <button role="tab" id="abaCampanhas" aria-controls="pgCampanhas" aria-selected="false" tabindex="-1">Campanhas</button>
+      <button role="tab" id="abaClinica" aria-controls="residenciaMapa" aria-selected="false" tabindex="-1">Mapa clínico</button>
     </div>
 
-    <div class="cartao">
-      <h2>Campanha atual x campanha anterior</h2>
-      <p class="sub" id="comparacaoResumo">Cadastra um ciclo na Estante pra ligar a comparação.</p>
-      <canvas class="tela-canvas" id="canvasComparacao"></canvas>
-      <div class="legenda">
-        <span><i style="background:var(--primaria)"></i> ciclo atual</span>
-        <span><i style="background:var(--escura)"></i> ciclo anterior</span>
-      </div>
+    <div role="tabpanel" id="pgGeral" aria-labelledby="abaGeral">
+      <section class="pg-placar" aria-label="Estudo acumulado desde o primeiro bloco">
+        <div class="pg-selo">Foco acumulado</div>
+        <div class="pg-totais">
+          <b id="vitalicioHoras">0h</b>
+          <div><b id="vitalicioBlocos">0</b><span id="pgRotuloBlocos">blocos</span></div>
+          <div><b id="vitalicioDias">0</b><span id="pgRotuloDias">dias de estudo</span></div>
+        </div>
+        <div class="pg-meta">
+          <div><span id="proximoMarco"></span><b id="pgMeta"></b></div>
+          <progress id="pgBarra" aria-label="Tempo de estudo até o próximo marco"></progress>
+        </div>
+        <details class="pg-marcos">
+          <summary>Marcos de estudo</summary>
+          <div id="marcos"></div>
+        </details>
+      </section>
+
+      <section class="cartao pg-ritmo">
+        <div class="pg-linha">
+          <h3>Ritmo de estudo</h3>
+          <div class="pg-setas">
+            <button id="pgAntes" aria-label="Sete dias anteriores"></button>
+            <button id="pgDepois" aria-label="Sete dias seguintes"></button>
+          </div>
+        </div>
+        <p class="pg-legenda" id="pgPeriodo"></p>
+        <p id="pgSaldo" aria-live="polite"></p>
+        <div id="pgDias" role="group" aria-label="Tempo de foco por dia"></div>
+        <div id="pgSelecao" aria-live="polite"></div>
+        <button class="bt pg-link" data-ir="foco" id="pgComecar" hidden>Ir para o foco</button>
+      </section>
+
+      <section class="cartao pg-recordes">
+        <h3>Recordes pessoais</h3>
+        <dl>
+          <div class="pg-dia"><dt>Melhor dia<small id="pgDataDia"></small></dt><dd id="recDia"></dd></div>
+          <div class="pg-semana"><dt>Melhores 7 dias<small id="pgDataSemana"></small></dt><dd id="recSemana"></dd></div>
+          <div class="pg-seq"><dt>Maior sequência<small id="recDetalhe"></small></dt><dd id="recSeq"></dd></div>
+        </dl>
+      </section>
+
+      <section class="cartao pg-mapa">
+        <div class="pg-linha"><h3>Mapa do ano</h3><p class="pg-legenda" id="resumoCalor"></p></div>
+        <div class="calor-rolagem" tabindex="0" role="region" aria-label="Tempo de foco nas últimas 53 semanas">
+          <div id="mesesCalor" class="meses"></div>
+          <div class="calor" id="mapaCalor"></div>
+        </div>
+        <div class="legenda-calor">
+          <span>Menos</span>
+          <i style="background:var(--calor0);border:1px solid var(--linha)"></i>
+          <i style="background:var(--calor1)"></i><i style="background:var(--calor2)"></i>
+          <i style="background:var(--calor3)"></i><i style="background:var(--calor4)"></i>
+          <i style="background:var(--calor5)"></i><span>Mais</span>
+        </div>
+      </section>
     </div>
 
-    <div class="cartao">
-      <h2>Cartas da campanha</h2>
-      <p class="sub" id="progressoCartasResumo"></p>
-      <div class="numeros">
-        <div class="numero"><b id="progCartasCriadas">0</b><span>cartas criadas</span></div>
-        <div class="numero"><b id="progCartasRevisoes">0</b><span>revisões</span></div>
-        <div class="numero"><b id="progCartasAcerto">—</b><span>mandei bem</span></div>
-      </div>
-      <div class="barras-dia" id="progCartasBarras"></div>
+    <div role="tabpanel" id="pgCampanhas" aria-labelledby="abaCampanhas" hidden>
+      <section class="cartao pg-compara">
+        <div class="pg-linha">
+          <h3>Campanhas</h3>
+          <button class="bt pg-link" data-ir="estante">Estante</button>
+        </div>
+        <h4 id="pgCopa"></h4>
+        <p class="pg-legenda" id="comparacaoResumo"></p>
+        <div id="pgCurvas">
+          <canvas class="tela-canvas" id="canvasComparacao" role="img" aria-label="Horas acumuladas por dia da campanha" aria-describedby="comparacaoResumo"></canvas>
+          <div class="legenda">
+            <span id="pgAtual"></span>
+            <span id="pgAnterior"></span>
+          </div>
+        </div>
+      </section>
+      <section class="cartao pg-cartas">
+        <div class="pg-linha">
+          <h3>Cartas da campanha</h3>
+          <button class="bt pg-link" data-ir="cartas">Ver cartas</button>
+        </div>
+        <p class="pg-legenda" id="progressoCartasResumo"></p>
+        <div class="numeros">
+          <div class="numero"><b id="progCartasCriadas">0</b><span>Criadas</span></div>
+          <div class="numero"><b id="progCartasRevisoes">0</b><span>Revisões</span></div>
+          <div class="numero"><b id="progCartasAcerto">—</b><span>Mandei bem</span></div>
+        </div>
+        <h4>Revisões nos últimos 7 dias</h4>
+        <p class="pg-legenda">Todos os baralhos</p>
+        <div class="barras-dia" id="progCartasBarras"></div>
+      </section>
     </div>
 
-    <div class="cartao">
-      <h2>Mapa do ano</h2>
-      <p class="sub" id="resumoCalor"></p>
-      <div class="calor-rolagem">
-        <div id="mesesCalor" class="meses"></div>
-        <div class="calor" id="mapaCalor"></div>
-      </div>
-      <div class="legenda-calor">
-        <span>menos</span>
-        <i style="background:var(--calor0);border:1px solid var(--linha)"></i>
-        <i style="background:var(--calor1)"></i><i style="background:var(--calor2)"></i>
-        <i style="background:var(--calor3)"></i><i style="background:var(--calor4)"></i>
-        <i style="background:var(--calor5)"></i>
-        <span>mais</span>
-      </div>
-    </div>
-
-    <div class="cartao">
-      <h2>Recordes pessoais</h2>
-      <p class="sub">Marcas tuas. Só sobem.</p>
-      <div class="numeros">
-        <div class="numero"><b id="recDia">0</b><span>melhor dia (min)</span></div>
-        <div class="numero"><b id="recSemana">0</b><span>melhor semana (min)</span></div>
-        <div class="numero"><b id="recSeq">0</b><span>maior sequência</span></div>
-      </div>
-      <p class="sub" id="recDetalhe" style="margin-top:12px"></p>
-    </div>
+    <div role="tabpanel" id="residenciaMapa" aria-labelledby="abaClinica" hidden></div>
 
   </section>
 
@@ -4748,40 +4790,143 @@ function editaAssunto(id) {
 
 /* ---------- Tela Progresso ---------- */
 
+function resumoSemanaFoco(mapa, fim) {
+  const dias = Array.from({ length: 7 }, (_, i) => {
+    const chave = chaveMais(fim, i - 6);
+    return { chave, minutos: mapa[chave] || 0 };
+  });
+  return {
+    dias,
+    total: dias.reduce((total, dia) => total + dia.minutos, 0),
+    ativos: dias.filter((dia) => dia.minutos > 0).length
+  };
+}
+
+let semanasAtras = 0;
+
+function selecionaDiaFoco(botao) {
+  $$('#pgDias button').forEach((dia) => dia.setAttribute('aria-pressed', String(dia === botao)));
+  $('#pgSelecao').textContent = botao.getAttribute('aria-label');
+}
+
+function desenhaSemanaFoco(mapa) {
+  const hoje = chaveHoje();
+  const primeiro = diasComEstudo(mapa)[0];
+  const limite = primeiro ? Math.max(0, Math.floor(diasEntre(primeiro, hoje) / 7)) : 0;
+  semanasAtras = Math.min(limite, Math.max(0, semanasAtras));
+  const fim = chaveMais(hoje, -7 * semanasAtras);
+  const { dias, total, ativos } = resumoSemanaFoco(mapa, fim);
+  $('#pgAntes').disabled = semanasAtras === limite;
+  $('#pgDepois').disabled = !semanasAtras;
+  const ano = fim.slice(0, 4);
+  $('#pgPeriodo').textContent = dataCurta(dias[0].chave) + ' a ' + dataCurta(fim) +
+    (ano !== hoje.slice(0, 4) ? ' de ' + ano : '') + (semanasAtras ? '' : ' · Últimos 7 dias');
+  $('#pgSaldo').innerHTML = '<b>' + formataTempoAcumulado(total) + '</b> em ' + ativos +
+    (ativos === 1 ? ' dia de estudo' : ' dias de estudo');
+  $('#pgDias').hidden = !primeiro;
+  $('#pgComecar').hidden = !!primeiro;
+  if (!primeiro) {
+    $('#pgDias').replaceChildren();
+    $('#pgSaldo').textContent = 'Seu gráfico começa com o primeiro bloco de foco.';
+    $('#pgSelecao').textContent = '';
+    return;
+  }
+  const pico = Math.max(1, ...dias.map((dia) => dia.minutos));
+  const semana = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  $('#pgDias').innerHTML = dias.map(({ chave, minutos }) => {
+    const legenda = (chave === hoje ? 'Hoje, ' : '') + dataCurta(chave) + ' · ' +
+      (minutos ? descreveTempoAcumulado(minutos) + ' de foco' : 'Sem bloco de foco');
+    return '<button aria-label="' + escapaHTML(legenda) + '" aria-pressed="false">' +
+      '<small>' + (minutos ? formataTempoAcumulado(minutos) : '–') + '</small>' +
+      '<span><i style="height:' + (minutos / pico * 100) + '%"></i></span>' +
+      (chave === hoje ? 'Hoje' : semana[dataDaChave(chave).getDay()]) + '</button>';
+  }).join('');
+  selecionaDiaFoco($('#pgDias button:last-child'));
+}
+
+function mudaSemanaFoco(passo, botao, volta) {
+  const tinhaFoco = document.activeElement === botao;
+  semanasAtras += passo;
+  desenhaSemanaFoco(mapaMinutos());
+  // Ao chegar ao limite, mantenha o teclado nos controles da semana.
+  if (tinhaFoco && botao.disabled) volta.focus();
+}
+$('#pgAntes').addEventListener('click', (ev) => mudaSemanaFoco(1, ev.currentTarget, $('#pgDepois')));
+$('#pgDepois').addEventListener('click', (ev) => mudaSemanaFoco(-1, ev.currentTarget, $('#pgAntes')));
+$('#pgDias').addEventListener('click', (ev) => {
+  const dia = ev.target.closest('button');
+  if (dia) selecionaDiaFoco(dia);
+});
+
+const abasProgresso = Array.from($$('.pg-abas button'));
+function abrePainelProgresso(aba) {
+  abasProgresso.forEach((item) => {
+    const ativo = item === aba;
+    item.setAttribute('aria-selected', String(ativo));
+    item.tabIndex = ativo ? 0 : -1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !ativo;
+  });
+  if (aba === $('#abaCampanhas')) desenhaComparacao();
+  if (aba === $('#abaGeral')) mostraCalorRecente();
+}
+abasProgresso.forEach((aba, i) => {
+  aba.addEventListener('click', () => abrePainelProgresso(aba));
+  aba.addEventListener('keydown', (ev) => {
+    const n = abasProgresso.length;
+    const alvo = { ArrowRight: (i+1)%n, ArrowLeft: (i+n-1)%n, Home: 0, End: n-1 }[ev.key];
+    if (alvo === undefined) return;
+    ev.preventDefault();
+    abrePainelProgresso(abasProgresso[alvo]);
+    abasProgresso[alvo].focus();
+  });
+});
+
+function mostraCalorRecente() {
+  const rolagem = $('#tela-progresso .calor-rolagem');
+  rolagem.scrollLeft = rolagem.scrollWidth;
+}
+
 function desenhaProgresso() {
   residenciaUI?.renderProgresso();
   const mapa = mapaMinutos();
   const total = totalMinutos();
-
-  // Contador vitalício
+  const dias = diasComEstudo(mapa).length;
   $('#vitalicioHoras').textContent = formataTempoAcumulado(total);
   $('#vitalicioBlocos').textContent = estado.blocos.length;
-  $('#vitalicioDias').textContent = Object.keys(mapa).length;
+  $('#pgRotuloBlocos').textContent = estado.blocos.length === 1 ? 'bloco' : 'blocos';
+  $('#vitalicioDias').textContent = dias;
+  $('#pgRotuloDias').textContent = dias === 1 ? 'dia de estudo' : 'dias de estudo';
 
-  $('#marcos').innerHTML = MARCOS.map((m) => (
-    '<span class="marco' + (total / 60 >= m ? ' batido' : '') + '">' + m + 'h</span>'
-  )).join('');
+  $('#marcos').innerHTML = MARCOS.map((m) => {
+    const batido = total >= m * 60;
+    return '<span class="marco' + (batido ? ' batido' : '') + '">' +
+      (batido ? '✓ ' : '') + m + 'h</span>';
+  }).join('');
+  const proximo = MARCOS.find((m) => total < m * 60);
+  const falta = proximo ? proximo * 60 - total : 0;
+  $('#proximoMarco').textContent = !total ? 'Primeiro marco' : !proximo ? 'Todos os marcos conquistados'
+    : (falta === 1 || falta === 60 ? 'Falta ' : 'Faltam ') + formataTempoAcumulado(falta) + ' para o próximo marco';
+  const meta = proximo || MARCOS[MARCOS.length - 1];
+  $('#pgMeta').textContent = meta + 'h';
+  $('#pgBarra').max = meta * 60;
+  $('#pgBarra').value = Math.min(total, meta * 60);
+  $('#pgBarra').setAttribute('aria-valuetext', proximo ? formataTempoAcumulado(total) + ' de ' + meta + 'h' : 'Todos os marcos conquistados');
 
-  const proximo = MARCOS.find((m) => total / 60 < m);
-  $('#proximoMarco').textContent = proximo
-    ? 'Faltam ' + formataTempoAcumulado(proximo * 60 - total) + ' pro marco de ' + proximo + 'h.'
-    : 'Todos os marcos batidos, ' + nomeDoDavi() + '. O contador segue somando.';
-
+  desenhaSemanaFoco(mapa);
   desenhaComparacao();
   desenhaProgressoCartas();
   desenhaMapaCalor(mapa);
 
-  // Recordes
   const md = melhorDia(mapa), ms = melhorSemana(mapa);
-  $('#recDia').textContent = md.minutos;
-  $('#recSemana').textContent = ms.minutos;
-  $('#recSeq').textContent = maiorSequencia(mapa);
-  const partes = [];
-  if (md.chave) partes.push('Melhor dia: ' + formataTempoAcumulado(md.minutos) + ' em ' + dataCurta(md.chave) + '.');
-  if (ms.fim) partes.push('Melhor semana: ' + formataTempoAcumulado(ms.minutos) + ', até ' + dataCurta(ms.fim) + '.');
-  const seqViva = sequenciaAtual(mapa);
-  if (seqViva) partes.push('Sequência viva: ' + seqViva + (seqViva === 1 ? ' dia.' : ' dias.'));
-  $('#recDetalhe').textContent = partes.join(' ') || 'As marcas aparecem depois do primeiro bloco.';
+  const maior = maiorSequencia(mapa), atual = sequenciaAtual(mapa);
+  $('#recDia').textContent = md.chave ? formataTempoAcumulado(md.minutos) : '—';
+  $('#recSemana').textContent = ms.fim ? formataTempoAcumulado(ms.minutos) : '—';
+  $('#recSeq').textContent = maior ? maior + (maior === 1 ? ' dia' : ' dias') : '—';
+  $('#pgDataDia').textContent = md.chave ? dataCurta(md.chave) + ' de ' + md.chave.slice(0,4) : 'Tempo de foco';
+  $('#pgDataSemana').textContent = ms.fim
+    ? dataCurta(chaveMais(ms.fim, -6)) + ' a ' + dataCurta(ms.fim > chaveHoje() ? chaveHoje() : ms.fim)
+    : 'Foco em 7 dias seguidos';
+  $('#recDetalhe').textContent = atual ? 'Atual · ' + atual + (atual === 1 ? ' dia' : ' dias') : 'Dias seguidos de estudo';
 }
 
 /** Mapa de calor anual: um quadradinho por dia, mais escuro = mais minutos. */
@@ -4800,7 +4945,7 @@ function desenhaMapaCalor(mapa) {
   for (let semana = 0; semana < 53; semana++) {
     const primeiroDaSemana = dataDaChave(chaveMais(primeiro, semana * 7));
     const mes = primeiroDaSemana.getMonth();
-    rotulos.push('<span>' + (mes !== mesAnterior ? meses[mes] : '') + '</span>');
+    rotulos.push('<span>' + (mes !== mesAnterior && semana < 52 ? meses[mes] : '') + '</span>');
     mesAnterior = mes;
 
     for (let d = 0; d < 7; d++) {
@@ -4821,13 +4966,11 @@ function desenhaMapaCalor(mapa) {
 
   // A grade é preenchida por coluna (uma coluna = uma semana)
   const mapaEl = $('#mapaCalor');
-  mapaEl.style.gridTemplateColumns = 'repeat(53, 14px)';
   mapaEl.innerHTML = celulas.join('');
   const mesesEl = $('#mesesCalor');
-  mesesEl.style.gridTemplateColumns = 'repeat(53, 14px)';
   mesesEl.innerHTML = rotulos.join('');
 
-  $('#resumoCalor').textContent = formataTempoAcumulado(minutosAno) + ' nos últimos 12 meses.';
+  $('#resumoCalor').textContent = formataTempoAcumulado(minutosAno) + ' nos últimos 12 meses';
 }
 
 /**
@@ -4839,6 +4982,16 @@ function desenhaComparacao() {
   const atual = cicloAtivo();
   const anteriores = ciclosEncerrados();
   const anterior = anteriores[0] || null;
+  const resumo = $('#comparacaoResumo');
+  $('#pgCurvas').hidden = !atual;
+  $('#pgCopa').textContent = atual ? atual.nome : 'Nenhuma campanha em andamento';
+  if (!atual) {
+    resumo.textContent = 'Crie uma Copa na Estante para acompanhar suas horas de estudo e comparar campanhas.';
+    return;
+  }
+  $('#pgAtual').textContent = 'Atual · ' + atual.nome;
+  $('#pgAnterior').hidden = !anterior;
+  $('#pgAnterior').textContent = anterior ? 'Anterior · ' + anterior.nome : '';
   const ctx = canvas.getContext('2d');
 
   // Canvas escondido tem largura zero: desenha quando a tela aparecer
@@ -4851,28 +5004,21 @@ function desenhaComparacao() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, larguraCSS, canvas.clientHeight);
 
-  const resumo = $('#comparacaoResumo');
-  if (!atual) {
-    resumo.textContent = 'Cadastra o ciclo atual na Estante pra ligar a comparação.';
-    desenhaEixoVazio(ctx, larguraCSS, canvas.clientHeight, 'Sem campanha em andamento');
-    return;
-  }
-
   const serieAtual = acumuladoDoCiclo(atual);
   const serieAnterior = anterior ? acumuladoDoCiclo(anterior) : [];
   const diaAtual = serieAtual.length;                       // 1 = primeiro dia
   const diasPrevistos = Math.max(diaAtual, diasEntre(atual.inicio, atual.fimPrevisto) + 1);
   const horasAtual = serieAtual[serieAtual.length - 1] || 0;
 
-  let texto = 'Dia ' + diaAtual + ' de ' + diasPrevistos + ' — ' + formataTempoAcumulado(horasAtual) + ' estudadas';
+  let texto = 'Dia ' + diaAtual + ' de ' + diasPrevistos + ' · ' + formataTempoAcumulado(horasAtual) + ' de foco';
   if (anterior && serieAnterior.length) {
     const alturaAnterior = serieAnterior[Math.min(diaAtual, serieAnterior.length) - 1] || 0;
     const dif = horasAtual - alturaAnterior;
-    texto += dif >= 0
+    texto += dif === 0 ? '. Mesmo tempo de foco da campanha anterior nesta altura.' : dif > 0
       ? ', ' + formataTempoAcumulado(Math.abs(dif)) + ' à frente do ciclo anterior nesta altura.'
       : ', ' + formataTempoAcumulado(Math.abs(dif)) + ' atrás do ciclo anterior nesta altura.';
   } else {
-    texto += '. O primeiro ciclo é a régua: o próximo compara com este.';
+    texto += '. A próxima campanha será comparada com esta.';
   }
   resumo.textContent = texto;
 
@@ -4920,12 +5066,6 @@ function desenhaComparacao() {
     ctx.arc(px(serieAtual.length - 1), py(serieAtual[serieAtual.length - 1]), 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
-}
-
-function desenhaEixoVazio(ctx, L, A, texto) {
-  ctx.fillStyle = corDoTema('--suave');
-  ctx.font = '13px system-ui, sans-serif';
-  ctx.fillText(texto, 12, A / 2);
 }
 
 /* ---------- Tela Estante ---------- */
@@ -6297,10 +6437,8 @@ function desenhaProgressoCartas() {
   $('#progCartasCriadas').textContent = doCiclo.length;
   $('#progCartasRevisoes').textContent = revisoes;
   $('#progCartasAcerto').textContent = revisoes ? Math.round((bem / revisoes) * 100) + '%' : '—';
-  $('#progressoCartasResumo').textContent = doCiclo.length
-    ? (ciclo ? ciclo.nome + (ciclo.fimReal ? ' (encerrada) — ' : ' — ') : '') +
-      'o baralho desta campanha, do primeiro dia até agora.'
-    : 'As cartas desta campanha aparecem aqui.';
+  const escopo = ciclo ? ciclo.nome + (ciclo.fimReal ? ' · Encerrada' : ' · Em andamento') : 'Cartas sem campanha';
+  $('#progressoCartasResumo').textContent = escopo + (doCiclo.length ? '' : ' · Nenhuma carta criada.');
 
   const nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const dias = [];
@@ -9113,7 +9251,12 @@ function vaiPara(nome, extra, doHistorico) {
   marcaAbaAtiva();
 
   if (nome === 'residencia') residenciaUI?.setFilter(typeof extra === 'string' ? extra : undefined);
-  if (nome === 'progresso') desenhaComparacao();   // canvas precisa estar visível
+  if (nome === 'progresso') {
+    // A data pode ter mudado enquanto o app ficou aberto em outra aba.
+    semanasAtras = 0;
+    desenhaProgresso();
+    mostraCalorRecente();
+  }
   if (nome === 'tabela' && temLiga() && estado.campeonato.meuNome) {
     const velha = !estado.campeonato.em || (Date.now() - estado.campeonato.em) > 300000;
     if (velha) sincronizaCampeonato(true);
