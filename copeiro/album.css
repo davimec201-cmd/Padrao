@@ -154,6 +154,7 @@ main:has(#tela-album:not(.oculto)){padding:0 32px 12px;max-width:1380px}
 .modal-corpo .album-poster,.modal-corpo .album-neutro{
   display:block;width:100%;height:auto;max-height:49dvh;object-fit:contain;margin:0 auto 16px
 }
+.modal-corpo .album-neutro svg{max-height:49dvh}
 #revelacao .revelacao-fundo{position:fixed;background:var(--al-tinta);opacity:.98}
 .revelacao-fig{min-width:0}
 .revelacao-fig .fig{cursor:default;height:auto}
@@ -189,6 +190,8 @@ main:has(#tela-album:not(.oculto)){padding:0 32px 12px;max-width:1380px}
 #tela-album .indice-nome{white-space:normal}
 #tela-album .indice-nome small{font-size:14px;color:var(--al-suave)}
 #tela-album .indice-num,#tela-album .indice-conta{color:var(--al-azul)}
+#albumTemporadas{padding-top:16px;margin:0}
+#albumTemporadas button{overflow-wrap:anywhere}
 #albumVazio{max-width:760px;margin:6vh auto;text-align:center;color:var(--al-tinta)}
 #albumVazioTexto{max-width:480px;margin:18px auto;font-size:19px;line-height:1.5}
 #btAlbumComecar{min-height:56px;background:var(--al-azul);padding:0 30px;color:white;font-size:18px}

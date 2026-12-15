@@ -96,6 +96,35 @@ test('Explorar o app dispensa as boas-vindas inclusive na próxima visita', asyn
   await p.locator('#albumVazio').waitFor();
 });
 
+test('A estreia protege o seletor de backup de uma atualização e pede confirmação', async t => {
+  const p = await abrir(t);
+  assert.equal(await p.evaluate(() => podeTrocarDeVersao()), false);
+  const seletor = p.waitForEvent('filechooser');
+  await p.tap('#boasRestaurar');
+  await (await seletor).setFiles({ name: 'simulado.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(anterior)) });
+  await p.getByText('Importar backup?', { exact: true }).waitFor();
+  assert.equal(await p.isVisible('#boasVindas'), false);
+  await p.getByRole('button', { name: 'Cancelar', exact: true }).tap();
+  assert.equal(await p.evaluate(() => podeTrocarDeVersao()), true);
+  await p.tap(album);
+  await p.locator('#albumVazio').waitFor();
+});
+
+test('Girar o tablet em outra aba sincroniza as folhas e o foco acompanha o atalho', async t => {
+  const p = await abrir(t, anterior);
+  await p.setViewportSize({ width: 1112, height: 834 });
+  await p.tap(album);
+  assert.equal(await p.innerText('#cadernoConta'), '1–2 / 11');
+  await p.locator('.album-atalhos button').filter({ hasText: 'Palco da Copa' }).tap();
+  assert.equal(await p.innerText('#cadernoConta'), '3–4 / 11');
+  assert.match(await p.locator('.folha-album:focus').getAttribute('aria-label'), /Palco da Copa/);
+  await p.tap('#abas [data-tela="foco"]');
+  await p.setViewportSize({ width: 834, height: 1112 });
+  await p.tap(album);
+  assert.equal(await p.innerText('#cadernoConta'), '4 / 11');
+});
+
 test('Quem já estuda chega direto ao app e pode ampliar a arte das coladas', async t => {
   const p = await abrir(t, anterior);
   assert.equal(await p.isVisible('#boasVindas'), false);
@@ -108,6 +137,33 @@ test('Quem já estuda chega direto ao app e pode ampliar a arte das coladas', as
   const arte = p.locator('#modalDetalhe img');
   assert.ok(await arte.isVisible(), 'A figurinha ampliada precisa exibir a arte');
   await arte.evaluate(img => img.decode());
+});
+
+test('A arte neutra cabe no detalhe e a retrospectiva mostra a contagem de dias', async t => {
+  const p = await abrir(t, { ...anterior, prefs: { tema: 'neutro', animacoes: false } });
+  await p.setViewportSize({ width: 1112, height: 834 });
+  await p.tap(album);
+  await p.locator('.album-atalhos button').filter({ hasText: 'Palco da Copa' }).tap();
+  await p.tap('#cadernoFolhas [data-espaco="col-estadio"]');
+  const desenho = p.locator('#modalDetalhe .album-neutro svg');
+  await desenho.waitFor();
+  const cabe = await desenho.evaluate(svg =>
+    svg.getBoundingClientRect().bottom <= svg.parentElement.getBoundingClientRect().bottom + 1);
+  await p.getByRole('button', {name: 'Fechar', exact: true}).last().tap();
+  for (let i = 0; i < 4; i++) await p.tap('#btProximaPagina');
+  assert.equal(await p.locator('#cadernoFolhas .taca-dados b').nth(1).innerText(), '10');
+  assert.ok(cabe, 'O SVG neutro ultrapassa o espaço da arte no detalhe');
+});
+
+test('Uma temporada ainda sem Copa permite retornar à coleção em curso', async t => {
+  const vazia = { id: 'vazia', nome: 'Próxima temporada', modelo: 'livre-mao', criadaEm: '2026-12-14' };
+  const p = await abrir(t, { ...anterior, temporadas: [...anterior.temporadas, vazia] });
+  await p.tap(album);
+  await p.tap('#albumTemporadas [data-temporada="vazia"]');
+  assert.equal(await p.isVisible('#albumVazio'), true);
+  assert.equal(await p.isVisible('#albumTemporadas'), true);
+  await p.tap('#albumTemporadas [data-temporada="t"]');
+  assert.equal(await p.innerText('#albumCopa'), 'Copa Tricolor');
 });
 
 test('O pacote da Copa passada não abre figurinhas da Copa em curso', async t => {
@@ -141,6 +197,7 @@ test('Pular de imediato revela o par correto em dois pacotes e preserva a coleç
     assert.ok(await p.isVisible('#revelacaoPacote'), 'Pular deve acontecer antes da revelação automática');
     await p.tap('#btPularRevelacao');
     await p.locator('#btFecharRevelacao').waitFor();
+    if (!pares.length) assert.match(await p.innerText('#revelacaoProgresso'), /1 pacote pra abrir/);
     pares.push(await p.locator('#revelacaoFigs .fig.colada h4:visible').allInnerTexts());
   }
   await p.tap('#btFecharRevelacao');

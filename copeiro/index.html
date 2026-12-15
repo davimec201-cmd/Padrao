@@ -1521,6 +1521,7 @@ body.sem-animacao .folha-caixa{animation:none}
   <!-- ================= TELA: ÁLBUM ================= -->
   <section class="tela oculto" id="tela-album">
 
+    <div class="fichas oculto" id="albumTemporadas"></div>
     <div class="oculto" id="albumVazio">
       <div class="album-mostra" aria-hidden="true">
         <img src="./assets/album/col-estadio.svg" alt="">
@@ -1539,7 +1540,6 @@ body.sem-animacao .folha-caixa{animation:none}
         <button id="btCapaAlbum">Capa</button>
         <button id="btIndiceAlbum">Índice</button>
       </div>
-      <div class="fichas oculto" id="albumTemporadas" style="margin-bottom:12px"></div>
       <div id="pacoteCartao">
         <div class="album-placar">
           <span id="albumEdicao"></span>
@@ -7463,8 +7463,7 @@ function preenchimentoDoAlbum(ciclo) {
   let cheios = 0;
   PAGINAS_ALBUM.forEach((pag, i) => {
     itensDaPagina(ciclo, i).forEach((id) => {
-      const e = estados[id] && estados[id].estado;
-      if (e === 'colada' || e === 'em-jogo' || e === 'final') cheios++;
+      if (figurinhaVisivel(estados[id])) cheios++;
     });
   });
   return { cheios: cheios, total: total, pct: total ? Math.round((cheios / total) * 100) : 0 };
@@ -7856,6 +7855,15 @@ function desenhaAlbum() {
   const temporada = temporadaDoAlbum();
   const ciclo = copaDoAlbum();
 
+  // O seletor continua acessível mesmo quando a temporada ainda não tem Copa.
+  const seletorT = $('#albumTemporadas');
+  const varias = estado.temporadas.length > 1;
+  seletorT.classList.toggle('oculto', !varias);
+  seletorT.innerHTML = varias ? estado.temporadas.map((t) => (
+    '<button class="ficha' + (temporada && t.id === temporada.id ? ' ativa' : '') +
+    '" data-temporada="' + escapaHTML(t.id) + '">' + escapaHTML(t.nome) + '</button>'
+  )).join('') : '';
+
   // Sem temporada nem Copa: convite, nunca cobrança
   $('#albumVazio').classList.toggle('oculto', !!ciclo);
   $('#albumConteudo').classList.toggle('oculto', !ciclo);
@@ -7880,19 +7888,6 @@ function desenhaAlbum() {
     folhaRestaurada = true;
   }
   folhaAtual = Math.min(Math.max(0, folhaAtual), folhas.length - 1);
-
-  // Seletor de temporada — só aparece quando há mais de uma
-  const seletorT = $('#albumTemporadas');
-  if (estado.temporadas.length > 1) {
-    seletorT.classList.remove('oculto');
-    seletorT.innerHTML = estado.temporadas.map((t) => (
-      '<button class="ficha' + (temporada && t.id === temporada.id ? ' ativa' : '') +
-      '" data-temporada="' + escapaHTML(t.id) + '">' + escapaHTML(t.nome) + '</button>'
-    )).join('');
-  } else {
-    seletorT.classList.add('oculto');
-    seletorT.innerHTML = '';
-  }
 
   // Caderno aberto pareia folha par com folha ímpar; em pé, uma de cada vez.
   const aberto = cadernoAberto();
@@ -7955,7 +7950,7 @@ function htmlDaFolha(folhas, i, temporada) {
     pagina: ' folha-colecao'
   }[f.tipo] || '';
 
-  return '<section class="folha-album' + extra + '" aria-label="' +
+  return '<section class="folha-album' + extra + '" data-indice="' + i + '" aria-label="' +
     escapaHTML(nomeDaFolha(f)) + ', página ' + (i + 1) + '">' + corpo + '</section>';
 }
 
@@ -8121,7 +8116,7 @@ function htmlDaRetrospectiva(temporada) {
     const e = estatCiclo(c);
     minutos += e.minutos;
     blocos += e.blocos;
-    ativos += diasAtivosDaCopa(c, mapa);
+    ativos += diasAtivosDaCopa(c, mapa).length;
     cheios += preenchimentoDoAlbum(c).cheios;
     total += totalDeEspacos(c);
   });
@@ -8440,16 +8435,19 @@ function mostraPassoDaRevelacao(passo) {
 
   }
 
-  // Passo final: progresso e o requisito exato do próximo pacote
+  // Primeiro os pacotes que já podem ser abertos, depois o próximo marco.
   limpaTemposRevelacao();
   const p = preenchimentoDoAlbum(ciclo);
   const faltam = pacotesParaAbrir(ciclo);
+  const recado = faltam > 0
+    ? (faltam === 1 ? 'Ainda tem 1 pacote pra abrir.' : 'Ainda tem ' + faltam + ' pacotes pra abrir.')
+    : recadoDoProximoPacote(ciclo);
   const cheio = p.cheios >= p.total;
   $('#revelacaoFrase').textContent = cheio ? fala('albumCheio', { pct: p.pct }) : fala('pacoteAberto');
   $('#revelacaoProgresso').innerHTML =
     '<div class="revelacao-num"><b>' + p.pct + '%</b><span>' + p.cheios + ' de ' + p.total + ' figurinhas</span></div>' +
     '<div class="album-barra"><i style="width:' + p.pct + '%"></i></div>' +
-    '<p class="sub">' + escapaHTML(recadoDoProximoPacote(ciclo)) + '</p>';
+    '<p class="sub">' + escapaHTML(recado) + '</p>';
   $('#revelacaoBotoes').innerHTML =
     (faltam > 0 ? '<button class="bt bt-azul" id="btProximoPacote">Abrir o próximo</button>' : '') +
     '<button class="bt" id="btFecharRevelacao">Ver no Álbum</button>';
@@ -8725,7 +8723,7 @@ $('#cadernoFolhas').addEventListener('click', (ev) => {
   const ir = ev.target.closest('[data-folha]');
   if (ir) {
     vaiParaFolha(Number(ir.dataset.folha), 1);
-    const inicio = $('#cadernoFolhas .folha-album');
+    const inicio = $('#cadernoFolhas .folha-album[data-indice="' + folhaAtual + '"]');
     if (inicio) {
       inicio.tabIndex = -1;
       inicio.focus({ preventScroll: true });
@@ -9184,6 +9182,8 @@ function vaiPara(nome, extra, doHistorico) {
     if (velha) sincronizaCampeonato(true);
   }
   if (nome === 'mais') desenhaMais();
+  // O tablet pode ter girado enquanto o Álbum estava em segundo plano.
+  if (nome === 'album' && cadernoAberto() !== $('#cadernoFolhas').classList.contains('aberto')) desenhaAlbum();
   desenhaRio();
   if (nome === 'abas') desenhaOrganizar();
   if (nome === 'config') abreConfig(extra || null);
@@ -10460,6 +10460,7 @@ let versaoAnunciada = false;
  */
 function podeTrocarDeVersao() {
   if (estado.timer) return false;
+  if (boasVindas.open) return false;
   if (folha) return false;
   if (typeof revelacao !== 'undefined' && revelacao) return false;
   if (!$('#modal').classList.contains('oculto')) return false;
