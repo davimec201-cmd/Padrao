@@ -1,0 +1,307 @@
+/* Álbum da Copa. A coleção usa o placar e as fontes locais da Arena. */
+#tela-album,#revelacao{
+  --al-tinta:var(--noite,#061a2d);
+  --al-azul:var(--acao,#0a6693);
+  --al-gelo:#e9f0f6;
+  --al-suave:#496179;
+  --al-titulo:BarlowArena,Arial,sans-serif;
+  font:16px/1.4 RobotoArena,Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.tema-arena:has(#tela-album:not(.oculto)) .cabecalho{display:none}
+main:has(#tela-album:not(.oculto)){padding:0 32px 12px;max-width:1380px}
+@media(min-width:1000px){
+  .tema-arena:has(#tela-album:not(.oculto)) #abas{padding-top:116px}
+  .tema-arena:has(#tela-album:not(.oculto)) #abas::before{
+    content:"Copeiro";position:absolute;left:16px;top:28px;padding-left:56px;
+    font:700 30px/48px BarlowArena,Arial,sans-serif;text-transform:uppercase;
+    color:white;letter-spacing:1px;background:url('./icone-192.png') no-repeat left center/48px;
+  }
+}
+#tela-album :is(h2,h3,h4){font-family:var(--al-titulo);line-height:1.15}
+#tela-album h2{font-size:42px;text-transform:uppercase;color:var(--al-tinta);margin:0}
+#tela-album h3{font-size:32px;margin:0}
+#tela-album button:not(:disabled),#pacoteDetalhes summary{cursor:pointer}
+#tela-album :focus-visible,#revelacao :focus-visible{
+  outline:3px solid #56c2fd;outline-offset:2px;box-shadow:0 0 0 3px var(--al-tinta)
+}
+.album-topo{display:flex;align-items:center;gap:10px;min-height:96px}
+#tela-album .album-topo h2{margin-right:auto}
+.album-topo button,.caderno-nav button,#btAbrirPacote{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:48px;font-weight:700;color:var(--al-azul);background:white;
+  border:0;border-radius:12px;padding:0 18px;
+}
+.tema-arena .album-topo button::before{
+  content:"";width:20px;height:20px;background:currentColor;mask:var(--book-open) center/contain no-repeat
+}
+.tema-arena #btIndiceAlbum::before{mask-image:var(--clipboard-list)}
+#pacoteCartao{
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 33% minmax(176px,auto);
+  gap:16px;min-height:170px;padding:0 30px;border-radius:18px;
+  background:linear-gradient(108deg,var(--al-tinta) 24%,#0d395c 85%,#0a2b49);
+  color:white;
+}
+#pacoteCartao img{width:100%;max-width:240px;justify-self:center}
+.album-placar{padding:18px 0;min-width:0}
+#albumEdicao{
+  display:block;font-weight:700;font-size:14px;line-height:1.35;letter-spacing:.09em;
+  color:#85d7ff;text-transform:uppercase;
+}
+#tela-album #albumCopa{font-size:36px;color:white;margin:5px 0 12px}
+#tela-album :is(.album-placar,.album-livro) .album-barra{
+  width:min(100%,232px);height:6px;background:#30516b;margin:0 0 8px
+}
+#tela-album :is(.album-placar,.album-livro) .album-barra i{background:#69ceff}
+.pacote-corpo{display:grid;justify-items:center;align-content:center;text-align:center;padding:12px 0}
+#tela-album #pacoteTitulo{margin:0 0 10px;color:white;font-size:22px;max-width:190px}
+#btAbrirPacote{min-width:170px;color:var(--al-tinta);font-size:17px;min-height:50px}
+#pacoteDetalhes{max-width:200px;text-align:left}
+#pacoteDetalhes summary{
+  padding:12px 0;min-height:44px;color:#a3e1ff;font-size:15px;text-align:center
+}
+#pacoteDetalhes p{font-size:15px;line-height:1.45;margin:4px 0 10px}
+#pacoteCartao:has(details[open]){grid-template-columns:1fr minmax(210px,1fr)}
+#pacoteCartao:has(details[open]) img{display:none}
+#pacoteDetalhes[open]{max-width:360px}
+
+/* Navegação e folha simples. A grade dupla se adapta à largura de cada folha. */
+#caderno{touch-action:pan-y pinch-zoom;scroll-margin-top:10px}
+.caderno-nav{margin:0;min-height:76px;justify-content:flex-end;gap:16px}
+.caderno-nav button{min-width:48px;padding:0;font:30px/1 Arial,sans-serif}
+.caderno-conta{margin:0;font-size:16px;font-weight:700;color:var(--al-suave)}
+.com-grade .caderno-nav{position:absolute;right:0;top:0;z-index:2;min-height:94px}
+#cadernoFolhas{grid-auto-columns:minmax(0,1fr)}
+#cadernoFolhas .folha-album{
+  color:var(--al-tinta);background:white;min-height:0;container-type:inline-size;
+  box-shadow:none;overflow-wrap:anywhere;
+}
+#cadernoFolhas .folha-colecao{
+  padding:0;background:transparent;box-shadow:none;border:0;min-width:0
+}
+.folha-colecao .folha-topo{
+  min-height:94px;justify-content:flex-start;align-items:center;gap:16px;
+  padding:10px 0;margin:0;border:0
+}
+.com-grade .folha-topo{padding-right:192px}
+#tela-album .folha-colecao h3{font-size:34px;color:var(--al-tinta)}
+#tela-album .folha-conta{
+  letter-spacing:0;text-transform:none;font-size:16px;color:var(--al-suave);font-weight:700
+}
+#cadernoFolhas.aberto{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;position:relative
+}
+#cadernoFolhas.aberto:has(.folha-album:only-child){grid-template-columns:1fr}
+#cadernoFolhas.aberto:has(.folha-album + .folha-album)::after{
+  content:"";position:absolute;inset:0 50% 0 auto;width:1px;background:var(--linha)
+}
+#cadernoFolhas.aberto .folha-album{border-radius:16px}
+#cadernoFolhas.aberto .folha-album:not(.folha-colecao,.folha-capa){padding:22px;border:1px solid var(--linha)}
+#cadernoFolhas.aberto .folha-topo{min-height:64px}
+#cadernoFolhas .album-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 22px}
+.com-grade .album-grade:has(.album-avancar){grid-auto-rows:1fr}
+#cadernoFolhas .folha-encerramento .album-grade{grid-template-columns:1fr;margin:16px auto;width:100%}
+.album-dica,.album-pe-nota{
+  margin:28px auto 12px;text-align:center;font-size:16px;line-height:1.5;color:var(--al-suave)
+}
+.album-avancar{
+  display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+  background:none;min-width:0;min-height:90px;padding:8px;border:0;
+  color:var(--al-suave);font-size:15px;
+}
+.album-avancar b{color:var(--al-azul);font:700 24px/1.15 var(--al-titulo)}
+.album-avancar span{
+  display:grid;place-items:center;color:var(--al-azul);background:#dceffb;
+  width:56px;height:56px;border-radius:50%;font:30px/1 Arial,sans-serif
+}
+
+/* Mesmo impresso no caderno, na abertura e nos registros. */
+.fig{
+  display:flex;flex-direction:column;position:relative;min-width:0;gap:0;
+  border-radius:10px;background:white;padding:8px;color:var(--al-tinta);
+  text-align:left;box-shadow:0 3px 9px #153c5721;cursor:pointer;
+}
+.fig-ficha>div{min-width:0}
+.fig.registro .fig-ficha{margin-top:auto}
+.fig-quadro{overflow:hidden;width:100%;aspect-ratio:226/196;background:var(--al-gelo)}
+.fig-quadro .album-poster{width:100%;height:100%;object-fit:cover;display:block}
+.album-neutro{display:grid;place-items:center;height:100%}
+.album-neutro svg{display:block;max-height:100%;width:100%}
+.fig-ficha{display:flex;gap:12px;align-items:center;padding:9px 4px 1px;min-height:62px}
+.fig-num{
+  display:grid;place-items:center;flex:0 0 39px;height:39px;background:var(--al-tinta);
+  border-radius:5px;color:white;font:700 22px/1 var(--al-titulo);font-variant-numeric:tabular-nums
+}
+.fig h4,#tela-album .fig h4{font:700 22px/1.15 var(--al-titulo);color:inherit;margin:0}
+.fig-pe{display:block;font:400 14px/1.35 RobotoArena,Arial,sans-serif;color:var(--al-suave);margin-top:3px}
+.fig-valor{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px;padding:6px 4px 0}
+.fig-valor>*{min-width:0}
+.fig-valor b{font:700 29px/1.1 var(--al-titulo)}
+.fig-valor.texto b{font-size:22px}
+.fig-valor span{color:var(--al-suave);font-size:14px}
+.fig:is(.vazio,.no-pacote){
+  background:var(--al-gelo);border:2px dashed #aec4d5;box-shadow:none;
+  justify-content:center;min-height:220px;text-align:center;
+}
+.fig:is(.vazio,.no-pacote) .fig-ficha{
+  flex-direction:column;justify-content:center;padding:12px 4px;gap:12px
+}
+.fig:is(.vazio,.no-pacote) .fig-num{flex:auto;background:none;color:#547690;font-size:64px;height:auto}
+.fig.no-pacote .fig-pe{color:var(--al-azul);font-weight:700}
+.fig.especial.colada,.fig.taca.colada{box-shadow:0 0 0 2px #e5b85c,0 4px 12px #153c5721}
+#modal[data-arena=figurinha] .modal-caixa{max-height:90dvh;overflow:auto}
+#modal[data-arena=figurinha] .detalhe{font-size:16px;overflow-wrap:anywhere}
+.modal-corpo .album-poster,.modal-corpo .album-neutro{
+  display:block;width:100%;height:auto;max-height:49dvh;object-fit:contain;margin:0 auto 16px
+}
+#revelacao .revelacao-fundo{position:fixed;background:var(--al-tinta);opacity:.98}
+.revelacao-fig{min-width:0}
+.revelacao-fig .fig{cursor:default;height:auto}
+.revelacao-pacote img{width:min(58vw,320px)}
+#revelacao .revelacao-pagina{font-size:15px;color:white}
+#revelacao .revelacao-frase{font:700 28px/1.2 var(--al-titulo)}
+#revelacao .bt-azul{background:var(--al-azul);color:white}
+
+/* Capa da temporada e acesso direto a cada página do capítulo. */
+#cadernoFolhas .folha-capa{padding:0;overflow:hidden;justify-content:flex-start;border-radius:18px;gap:0}
+.album-livro{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  width:100%;min-height:270px;text-align:left;color:white;padding:32px;
+  background:linear-gradient(90deg,#061a2d 3%,#061a2df5 31%,#061a2d32 86%),
+    var(--torcida,url('./assets/focus/arena-torcida.svg')) center 48%/cover no-repeat,#061a2d;
+}
+.album-livro .capa-edicao{color:#97e1ff;font-size:15px;margin:0}
+#tela-album .album-livro h3{font-size:clamp(34px,7cqw,54px);margin:8px 0;color:white}
+.album-livro .capa-periodo,.album-livro .capa-progresso p{color:white;font-size:16px}
+#tela-album .album-livro .album-barra{margin:10px 0 0}
+.album-atalhos{width:100%;padding:20px 26px 26px;text-align:left}
+.album-atalhos h4{font-size:26px;margin:0}
+.album-secoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;width:100%;margin-top:12px}
+.album-secoes button{
+  background:none;border:0;border-top:1px solid var(--linha);color:var(--al-tinta);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;
+  text-align:left;padding:8px 0;font-weight:700
+}
+.album-secoes b{color:var(--al-azul);font-variant-numeric:tabular-nums}
+.album-secoes b,.indice-conta{white-space:nowrap}
+.album-secoes b::after,.indice-conta::after{content:" ›";font-size:21px}
+#tela-album .indice-item{min-height:80px}
+#tela-album .indice-nome{white-space:normal}
+#tela-album .indice-nome small{font-size:14px;color:var(--al-suave)}
+#tela-album .indice-num,#tela-album .indice-conta{color:var(--al-azul)}
+#albumVazio{max-width:760px;margin:6vh auto;text-align:center;color:var(--al-tinta)}
+#albumVazioTexto{max-width:480px;margin:18px auto;font-size:19px;line-height:1.5}
+#btAlbumComecar{min-height:56px;background:var(--al-azul);padding:0 30px;color:white;font-size:18px}
+#albumVazio .album-dica{max-width:410px}
+.album-mostra{display:flex;justify-content:center;align-items:center;padding:6% 0 9%;isolation:isolate}
+.album-mostra img{
+  width:30%;background:white;padding:7px 7px 18px;border-radius:10px;
+  transform:rotate(-13deg);box-shadow:0 5px 18px #061a2d26
+}
+.album-mostra img:nth-child(2){z-index:1;transform:translateY(-9%);margin:0 -6%}
+.album-mostra img:last-child{transform:rotate(13deg)}
+
+@container(max-width:650px){
+  .com-grade .album-grade:has(.album-avancar){grid-auto-rows:auto}
+  #cadernoFolhas .album-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .fig{padding:6px}
+  .fig-ficha{gap:8px;padding:8px 0 2px}
+  .fig-num{flex-basis:32px;font-size:18px;height:34px}
+  #tela-album .fig h4{font-size:19px}
+  .fig-pe{font-size:13px}
+  .fig:is(.vazio,.no-pacote){min-height:180px}
+  .album-secoes{grid-template-columns:1fr}
+  .album-secoes button{min-height:50px}
+  .album-livro{padding:24px;min-height:210px;background-position:65% center;box-shadow:inset 0 0 0 500px #061a2d59}
+  .album-atalhos{padding:14px 20px}
+  #tela-album .folha-colecao h3{font-size:28px}
+}
+@container(max-width:360px){
+  #tela-album .fig h4{font-size:17px}
+  .fig-ficha{flex-direction:column;align-items:flex-start}
+  .fig:not(.vazio,.no-pacote) .fig-num{position:absolute;top:6px;left:6px;width:32px;height:28px}
+  .fig:is(.vazio,.no-pacote) .fig-ficha{align-items:center}
+  .fig:is(.vazio,.no-pacote) .fig-num{font-size:44px}
+  .album-avancar b{font-size:20px}
+}
+@media(max-width:740px){
+  main:has(#tela-album:not(.oculto)){padding:0 16px 10px}
+  .album-topo{min-height:80px;gap:6px}
+  #tela-album h2{font-size:clamp(26px,6vw,36px)}
+  .album-topo button{padding:0 12px;font-size:15px}
+  #pacoteCartao{padding:10px 18px;gap:8px 16px;grid-template-columns:1fr 35%}
+  #pacoteCartao img{max-height:115px}
+  .album-placar{padding:8px 0}
+  #albumEdicao{font-size:12px}
+  #tela-album #albumCopa{font-size:29px}
+  #albumSaldo{font-size:14px}
+  #pacoteCartao:has(details[open]){grid-template-columns:1fr}
+  .pacote-corpo{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    gap:4px 12px;flex-wrap:wrap;padding:8px 0 0;border-top:1px solid #35536b
+  }
+  #tela-album #pacoteTitulo{font-size:19px;text-align:left;flex:1;margin:0;max-width:none}
+  #btAbrirPacote{min-width:0;padding:0 12px;font-size:15px}
+  #pacoteDetalhes[open],.tem-pacote #pacoteDetalhes{width:100%;max-width:none}
+  #pacoteDetalhes summary{text-align:left}
+  .caderno-nav{min-height:70px;gap:10px}
+  .com-grade .caderno-nav{min-height:80px}
+  .com-grade .folha-topo{min-height:80px;padding-right:175px;gap:4px;flex-direction:column;align-items:start;justify-content:center}
+  #tela-album .folha-conta{font-size:14px}
+  #tela-album .folha-colecao h3{font-size:25px}
+  .album-dica{font-size:15px;margin-top:18px}
+  #albumVazioTexto{font-size:17px}
+}
+@media(max-width:540px){
+  .tema-arena .album-topo button::before{display:none}
+  #tela-album .album-topo button{padding:0 10px}
+  .caderno-nav button{min-width:44px}
+  .caderno-conta{font-size:14px}
+  .com-grade .folha-topo{padding-right:157px}
+  .revelacao-figs{gap:10px}
+  #revelacao .fig{padding:6px}
+  #revelacao .fig-ficha{padding:6px 0 0;min-height:0}
+  #revelacao .fig-num{position:absolute;top:6px;left:6px;width:30px;height:28px;font-size:16px}
+  #revelacao .fig h4{font-size:18px}
+  #revelacao .fig-pe{font-size:13px}
+  #revelacao .revelacao-frase{font-size:22px}
+}
+@media(max-width:365px){
+  #tela-album .album-topo h2{font-size:23px}
+  #tela-album .album-topo button{padding:0 8px;font-size:14px}
+  #tela-album .folha-colecao h3{font-size:22px}
+  .com-grade .folha-topo{padding-right:148px}
+  .caderno-nav{gap:6px}
+}
+@media(hover:hover){
+  #tela-album :is(.album-secoes button,.album-avancar,.indice-item):hover{background:#e3eff9}
+  #tela-album .fig:hover{outline:2px solid var(--al-azul);outline-offset:2px}
+}
+
+/* No caderno duplo o espaço útil depende também da barra lateral. */
+@media(orientation:landscape) and (min-width:900px){
+  .album-topo{min-height:78px}
+  #pacoteCartao{min-height:128px;grid-template-columns:1fr 25% auto}
+  #pacoteCartao img{max-height:126px}
+  .pacote-corpo{padding:9px 0}
+  #tela-album #pacoteTitulo{margin-bottom:6px}
+  .caderno-nav{min-height:64px}
+  #cadernoFolhas.aberto .folha-divisoria{justify-content:flex-start}
+  #cadernoFolhas.aberto .album-dica{margin:14px 0 8px;font-size:14px}
+  .tema-arena:has(#tela-album:not(.oculto)) #abas::before{font-size:26px;padding-left:46px;background-size:38px}
+  @container(min-width:390px) and (max-width:650px){
+    #cadernoFolhas.aberto .album-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    #cadernoFolhas.aberto .fig-ficha{padding:6px 0 2px}
+    #cadernoFolhas.aberto .fig:not(.vazio,.no-pacote) .fig-num{
+      position:absolute;top:6px;left:6px;width:28px;height:26px;font-size:15px
+    }
+    #cadernoFolhas.aberto .fig h4{font-size:17px}
+    #cadernoFolhas.aberto .fig:is(.vazio,.no-pacote){min-height:158px}
+    #cadernoFolhas.aberto .fig:is(.vazio,.no-pacote) .fig-num{font-size:40px}
+    .album-secoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+    .album-secoes button{font-size:15px}
+  }
+}
+#modalTemporada .modal-caixa{max-height:90dvh;overflow-y:auto}
+.album-secoes button span{min-width:0}
+.fig-valor b{overflow-wrap:anywhere}
