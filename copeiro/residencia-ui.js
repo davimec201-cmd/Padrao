@@ -280,15 +280,28 @@
       const s = state();
       const xp = xpFor(s.attempts);
       const l = levelFor(xp);
-      block.replaceChildren(el('h2','Mapa clínico'),lit('p','Nível ' + l.level + ' · ' + xp + ' XP · próximo nível: ' + l.next + ' XP'));
-      block.append(lit('p','XP registra participação; o domínio considera a decisão, a pista e a justificativa sem ajuda.'));
-      if (!catalog) return;
+      const painel = el('div', null, 'pg-nivel');
+      painel.append(el('h3','Nível ' + l.level),el('b',xp + ' de ' + l.next + ' XP'));
+      const barra = el('progress');
+      barra.max = l.next;
+      barra.value = xp;
+      barra.setAttribute('aria-label', 'XP até o próximo nível');
+      painel.append(barra,lit('p','O XP conta os casos praticados. O domínio exige acertar a decisão, a pista e a justificativa sem ajuda.'));
+      block.replaceChildren(painel);
+      if (!catalog) {
+        block.append(lit('p', erro ? 'Catálogo indisponível. Reconecte para carregar os temas.' : 'Carregando temas…'));
+        return;
+      }
       const list = el('div', null,'residencia-lista');
       const caseTopics = new Set(catalog.cases.map(c => c.topic_id));
       for (const t of catalog.topics.filter(t => caseTopics.has(t.id))) {
         const wrap = el('div',null,'residencia-item');
         const label = status(s.attempts,t.id);
-        wrap.append(el('strong', t.title + ' · ' + label));
+        const titulo = el('div', null, 'pg-tema');
+        const selo = el('span', label, 'pg-status');
+        selo.dataset.estado = label;
+        titulo.append(el('strong', t.title), selo);
+        wrap.append(titulo);
         const rows = s.attempts.filter((a) => a.topicId === t.id);
         const last = rows.at(-1);
         const message = label === 'Não treinado' ? 'Experimenta o primeiro caso.'
@@ -310,7 +323,7 @@
         overview.append(el('summary','Progresso na prova inteira'));
         renderAreas(overview,overall);
         overview.append(lit('p','Acerto usa a última tentativa de cada questão, não é estimativa da tua nota na prova.'));
-        block.append(overview);
+        block.insertBefore(overview, list);
       }
     }
     function renderAreas(box, report) {

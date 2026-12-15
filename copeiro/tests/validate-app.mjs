@@ -3,6 +3,7 @@ import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const arena = fs.readFileSync(new URL('../arena.css', import.meta.url), 'utf8');
+const progresso = fs.readFileSync(new URL('../progresso.css', import.meta.url), 'utf8');
 const worker = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
 
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
@@ -71,6 +72,23 @@ gravar('   ');
 assert.equal(emCampo.rio.proximaAcao, '');
 assert.deepEqual(emCampo.timer, { acaoRio: 'Ler' });
 
+// O resumo cobre sete datas locais, inclusive na virada de ano e sem blocos.
+const resumoSemana = new Function('doisDig',
+  ['chaveDia', 'dataDaChave', 'chaveMais', 'resumoSemanaFoco'].map(fonteDaFuncao).join('\n') +
+  '\nreturn resumoSemanaFoco;'
+)((n) => String(n).padStart(2, '0'));
+const chaves = ['2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04'];
+const semana = resumoSemana({
+  '2025-12-28': 90, '2025-12-29': 30, '2025-12-31': 45, '2026-01-01': 0, '2026-01-04': 60, '2026-01-05': 25
+}, '2026-01-04');
+assert.deepEqual(semana.dias.map((d) => d.chave), chaves);
+assert.deepEqual(semana.dias.map((d) => d.minutos), [30, 0, 45, 0, 0, 0, 60]);
+assert.equal(semana.total, 135);
+assert.equal(semana.ativos, 3);
+assert.deepEqual(resumoSemana({}, '2026-01-04'), {
+  dias: chaves.map((chave) => ({ chave, minutos: 0 })), total: 0, ativos: 0
+});
+
 const estadoTeste = { performance: { atividades: [{ id: 'a1' }, { id: 'a2' }] } };
 const chamadas = [];
 const exclusao = new Function('estado', 'registraEventoPerformance', 'salvaEstado', 'desenhaPerformance',
@@ -95,7 +113,7 @@ for (const id of [
   assert.ok(ids.includes(id), 'elemento obrigatório ausente: ' + id);
 }
 
-const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena).join('\n');
+const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena, progresso).join('\n');
 let nivel = 0;
 let comentario = false;
 for (let i = 0; i < estilos.length; i += 1) {
@@ -110,6 +128,7 @@ assert.equal(nivel, 0, 'CSS contém bloco não fechado');
 
 assert.match(html, /<script src="\.\/performance-protocols\.js"><\/script>/);
 assert.ok(html.includes('href="./arena.css"'));
+assert.ok(html.includes('href="./progresso.css"'));
 assert.match(worker, /copeiro-v\d+/);
 assert.match(html, /<link rel="preload" href="\.\/assets\/focus\/vale-dos-estudos\.webp" as="image">/);
 assert.ok(html.includes('./assets/focus/rio-da-calma.webp'));
@@ -128,13 +147,14 @@ eventos.install({ waitUntil(promessa) { instalacao = promessa; } });
 await instalacao;
 assert.ok(arquivos.includes('./index.html'));
 assert.ok(arquivos.includes('./arena.css'));
+assert.ok(arquivos.includes('./progresso.css'));
 assert.ok(arquivos.includes('./performance-protocols.js'));
 for (const caminho of arquivos) {
   if (caminho === './') continue;
   const arquivo = fs.statSync(new URL('../' + caminho, import.meta.url));
   assert.ok(arquivo.isFile() && arquivo.size > 0, 'arquivo offline vazio: ' + caminho);
 }
-for (const [caminho] of (html + '\n' + arena).matchAll(/\.\/assets\/[^"'()\s?#]+/g)) {
+for (const [caminho] of (html + '\n' + arena + '\n' + progresso).matchAll(/\.\/assets\/[^"'()\s?#]+/g)) {
   assert.ok(arquivos.includes(caminho), 'recurso ausente do cache offline: ' + caminho);
 }
 
