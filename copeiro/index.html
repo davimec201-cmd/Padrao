@@ -445,52 +445,21 @@ input:focus,select:focus{border-color:var(--primaria)}
 }
 
 /* ---------- Álbum da Copa ---------- */
-/* Peça esportiva colecionável: papel, borda fina, número grande legível.
-   Nenhuma cor de identidade escrita aqui — tudo var(--...). O tom mudo da
-   silhueta sai de --trilho e --linha, que aplicaTema() já deriva de
-   papel + tinta, então funciona em qualquer tema sem tocar neste arquivo. */
+/* Cores dos desenhos originais quando a pessoa escolhe o tema neutro. */
+.album-neutro{--fig-1:var(--primaria);--fig-2:var(--escura);--fig-3:var(--clara);--fig-4:var(--acento);--fig-linha:var(--tinta)}
+.album-neutro svg .t1{fill:var(--fig-1)}
+.album-neutro svg .t2{fill:var(--fig-2)}
+.album-neutro svg .t3{fill:var(--fig-3)}
+.album-neutro svg .t4{fill:var(--fig-4)}
+.album-neutro svg .linha{fill:none;stroke:var(--fig-linha);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 
-/* Tons da arte da figurinha. Ficam no escopo da figurinha, não no :root,
-   porque o MESMO SVG é pintado de dois jeitos: cheio quando conquistado,
-   silhueta chapada quando o espaço ainda está vazio. */
-.fig{--fig-1:var(--primaria);--fig-2:var(--escura);--fig-3:var(--clara);--fig-4:var(--acento);--fig-linha:var(--tinta)}
-.fig.vazio{--fig-1:var(--trilho);--fig-2:var(--trilho);--fig-3:var(--trilho);--fig-4:var(--trilho);--fig-linha:var(--linha)}
-/* Pacote conquistado e ainda fechado: continua silhueta, senão a abertura
-   não revelaria nada. */
-.fig.no-pacote{--fig-1:var(--trilho);--fig-2:var(--trilho);--fig-3:var(--trilho);--fig-4:var(--trilho);--fig-linha:var(--primaria-borda)}
-.fig.taca.colada{--fig-1:var(--ouro);--fig-2:var(--ouro);--fig-3:var(--ouro-clara);--fig-4:var(--ouro-clara);--fig-linha:var(--ouro)}
-
-.fig svg{width:100%;height:auto;display:block}
-.fig svg .t1{fill:var(--fig-1)}
-.fig svg .t2{fill:var(--fig-2)}
-.fig svg .t3{fill:var(--fig-3)}
-.fig svg .t4{fill:var(--fig-4)}
-.fig svg .linha{fill:none;stroke:var(--fig-linha);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-
-/* ---------- O caderno aberto ----------
-   Marfim, nunca branco estourado. A textura fica entre 2% e 4% de contraste,
-   então some quando o Davi não presta atenção nela — que é o ponto. Nenhuma
-   informação depende de enxergar papel, dobra ou sombra. */
-.caderno{
-  --papel-album:color-mix(in srgb,var(--clara) 94%,var(--ouro-clara));
-  position:relative;
-}
-@supports not (color:color-mix(in srgb,red,blue)){ .caderno{--papel-album:#FDFCF7} }
-
-.caderno-folhas{display:grid;gap:0;position:relative}
-
+.caderno{position:relative}
+.caderno-folhas{display:grid;position:relative}
 .folha-album{
   position:relative;display:flex;flex-direction:column;min-width:0;
-  background:var(--papel-album);
-  background-image:
-    repeating-linear-gradient(0deg,rgba(0,0,0,.022) 0 1px,transparent 1px 3px),
-    repeating-linear-gradient(90deg,rgba(0,0,0,.016) 0 1px,transparent 1px 4px);
   border:1px solid var(--linha);border-radius:var(--raio);
-  box-shadow:var(--sombra);
   padding:clamp(14px,3.4vw,26px);
-  min-height:clamp(360px,58vh,720px);
 }
-.folha-album h3{font-size:1.05rem;min-width:0;color:var(--tinta)}
 
 /* Cabeçalho e rodapé de página: filete e número na cor do time. */
 .folha-topo{
@@ -501,29 +470,6 @@ input:focus,select:focus{border-color:var(--primaria)}
   font-size:.76rem;font-weight:800;color:var(--suave);white-space:nowrap;
   text-transform:uppercase;letter-spacing:.6px;font-variant-numeric:tabular-nums;
 }
-.folha-pe{
-  margin-top:auto;padding-top:12px;font-size:.72rem;font-weight:800;
-  letter-spacing:1.2px;text-transform:uppercase;color:var(--suave);
-  font-variant-numeric:tabular-nums;
-}
-.folha-album.par .folha-pe{text-align:left}
-.folha-album.impar .folha-pe{text-align:right}
-
-/* Caderno aberto: duas folhas coladas, com a dobra por sombra interna. */
-@media (orientation:landscape) and (min-width:900px){
-  .caderno-folhas.aberto{grid-template-columns:1fr 1fr}
-  .caderno-folhas.aberto .folha-album{min-height:clamp(420px,64vh,760px)}
-  .caderno-folhas.aberto .folha-album.par{
-    border-right:0;border-radius:var(--raio) 0 0 var(--raio);
-    padding-right:clamp(26px,4vw,44px);
-    box-shadow:var(--sombra),inset -14px 0 18px -14px rgba(0,0,0,.28);
-  }
-  .caderno-folhas.aberto .folha-album.impar{
-    border-left:0;border-radius:0 var(--raio) var(--raio) 0;
-    padding-left:clamp(26px,4vw,44px);
-    box-shadow:var(--sombra),inset 14px 0 18px -14px rgba(0,0,0,.28);
-  }
-}
 
 /* Virar a folha: leve, entre 180 e 260 ms, e nada de simulação 3D. */
 @keyframes folha-vira-frente{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
@@ -531,41 +477,10 @@ input:focus,select:focus{border-color:var(--primaria)}
 .caderno-folhas.virando-frente .folha-album{animation:folha-vira-frente .22s ease-out}
 .caderno-folhas.virando-tras .folha-album{animation:folha-vira-tras .22s ease-out}
 
-/* ---------- Navegação do caderno ---------- */
-.caderno-nav{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  margin-top:14px;
-}
-.seta-pagina{
-  flex:0 0 auto;min-width:var(--toque);min-height:var(--toque);
-  border:1px solid var(--linha);border-radius:14px;background:var(--card);
-  color:var(--primaria-texto);font-size:1.7rem;line-height:1;cursor:pointer;
-}
-.seta-pagina:disabled{opacity:.4;cursor:default;color:var(--suave)}
-.caderno-nav .bt{min-height:var(--toque)}
-.caderno-conta{
-  margin-left:auto;font-size:.9rem;font-weight:800;color:var(--suave);
-  font-variant-numeric:tabular-nums;
-}
-
-/* ---------- Capa ---------- */
-.folha-capa{align-items:center;justify-content:center;text-align:center;gap:6px}
-.folha-capa .capa-faixas{
-  position:absolute;top:0;left:0;right:0;border-radius:var(--raio) var(--raio) 0 0;
-}
-.folha-capa{padding-top:clamp(34px,7vw,58px)}
-.capa-edicao{
-  font-size:.72rem;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:var(--primaria);
-}
-.folha-capa h3{font-size:clamp(1.5rem,5.4vw,2.3rem);line-height:1.1;margin:8px 0}
-.capa-dono{font-size:1.02rem;font-weight:700;color:var(--tinta);margin:0}
-.capa-periodo{font-size:.9rem;color:var(--suave);margin:2px 0 0}
-.capa-selo{
-  display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 15px;
-  border:2px solid var(--primaria-borda);border-radius:999px;
-  font-size:.78rem;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--primaria-texto);
-}
-.capa-selo .losango{width:20px;height:20px}
+.caderno-nav{display:flex;align-items:center}
+.seta-pagina:disabled{opacity:.4;cursor:default}
+.folha-capa{text-align:left}
+.capa-edicao{font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .capa-progresso{margin-top:20px;width:min(280px,100%)}
 .capa-progresso .album-barra{margin-top:8px}
 .capa-progresso p{margin:0;font-size:.82rem;font-weight:700;color:var(--suave)}
@@ -601,75 +516,7 @@ input:focus,select:focus{border-color:var(--primaria)}
 .divisoria-marco b{display:block;font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--suave);margin-bottom:3px}
 .folha-encerramento .taca-dados{margin-top:16px}
 
-/* ---------- Páginas de figurinha ---------- */
-.album-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-@media (max-width:420px){ .album-grade{grid-template-columns:repeat(2,1fr)} }
-
-/* ---------- O espaço da figurinha ---------- */
-/* padding, color e font-size vêm escritos de propósito: .vazio (usado como
-   estado do espaço) também é a classe do texto de lista vazia lá em cima. */
-.fig{
-  position:relative;
-  display:flex;flex-direction:column;gap:6px;min-width:0;min-height:var(--toque);
-  padding:8px;border:1px solid var(--linha);border-radius:14px;
-  background:var(--papel);color:var(--tinta);font-size:.9rem;text-align:center;
-  cursor:pointer;
-}
-.fig:focus-visible{outline:3px solid var(--primaria);outline-offset:2px}
-.fig-quadro{
-  position:relative;flex:0 0 auto;aspect-ratio:100/128;border-radius:10px;overflow:hidden;
-  background:var(--card);border:1px solid var(--linha);
-}
-.fig-arte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:9px}
-.fig-valor{
-  position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:2px;padding:8px 6px;
-}
-.fig-valor b{
-  font-size:clamp(1.2rem,5.2vw,1.65rem);line-height:1;font-weight:800;
-  color:var(--tinta);font-variant-numeric:tabular-nums;
-  max-width:100%;overflow-wrap:anywhere;
-}
-/* Registro de texto (o assunto mais estudado) nao e numero: quebra e diminui. */
-.fig-valor.texto b{font-size:.94rem;line-height:1.2;font-variant-numeric:normal}
-.fig-valor span{font-size:.68rem;line-height:1.25;color:var(--suave);font-weight:600}
-.fig h4{margin:0;font-size:.82rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-.fig-pe{margin-top:auto;font-size:.72rem;line-height:1.3;color:var(--suave)}
-.fig-criterio{display:block;overflow-wrap:anywhere}
-.fig-data{font-weight:700;color:var(--primaria-texto);font-variant-numeric:tabular-nums}
-.fig-selo{
-  align-self:center;padding:2px 9px;border-radius:999px;border:1px solid var(--linha);
-  background:var(--card);font-size:.69rem;font-weight:800;letter-spacing:.4px;white-space:nowrap;
-}
-
-/* Estados. Selo discreto e acabamento sóbrio: nada de brilho permanente,
-   nada de contagem regressiva, nada de vermelho. */
-
-/* Vazio: o espaço parece IMPRESSO na folha — contorno fino, número, silhueta
-   e a condição em letra miúda. Nada de cadeado, cinza de punição ou "perdida". */
-.fig.vazio{background:transparent;border-style:dashed;border-color:var(--primaria-borda)}
-.fig.vazio .fig-quadro{background:transparent;border-style:dashed}
-
-.fig.no-pacote{border-color:var(--primaria-borda);background:var(--primaria-fundo)}
-.fig.no-pacote .fig-selo{color:var(--primaria);border-color:var(--primaria-borda)}
-
-/* Colada: papel impresso por cima da folha — borda clara, sombra curta e uma
-   inclinação mínima, só nas figurinhas de número ímpar, pra não virar bagunça. */
-.fig.colada{
-  background:var(--card);border-color:var(--linha);
-  box-shadow:0 2px 5px rgba(0,0,0,.13);
-}
-.fig.colada .fig-quadro{background:var(--papel)}
-.fig.colada.torta{transform:rotate(-.55deg)}
-.fig.colada.torta:nth-of-type(even){transform:rotate(.5deg)}
-
-/* Número impresso no canto do espaço: existe cheio ou vazio. */
-.fig-num{
-  position:absolute;top:5px;left:6px;z-index:1;
-  font-size:.66rem;font-weight:800;color:var(--primaria);
-  font-variant-numeric:tabular-nums;opacity:.8;
-}
-
+.album-grade{display:grid}
 /* Especial: o brilho acontece ao revelar ou ao tocar, nunca em laço. */
 @keyframes fig-brilho{
   from{transform:translateX(-120%) rotate(12deg)}
@@ -681,18 +528,7 @@ input:focus,select:focus{border-color:var(--primaria)}
   background:linear-gradient(100deg,transparent 42%,var(--clara) 50%,transparent 58%);
   opacity:.75;animation:fig-brilho .85s ease-out;
 }
-.fig.em-jogo,.fig.final{background:var(--card)}
-.fig.em-jogo .fig-selo{color:var(--primaria);border-color:var(--primaria-borda);background:var(--primaria-fundo)}
-.fig.final .fig-selo{background:var(--tinta);border-color:var(--tinta);color:var(--clara)}
-/* Nos registros a arte fica de marca d'água: o número é que precisa ser lido. */
-.fig.registro.em-jogo .fig-arte,.fig.registro.final .fig-arte{opacity:.16}
-.fig.especial{border-width:2px;border-color:var(--primaria-borda)}
-.fig.taca{border-width:2px;border-color:var(--ouro-clara);background:var(--ouro-fundo)}
-/* Vazia, a taca nao pode parecer ja conquistada. */
-.fig.taca.vazio{border-color:var(--linha);background:var(--papel)}
-.fig.taca.vazio .fig-quadro{border-color:var(--linha)}
-.fig.taca .fig-quadro{border-color:var(--ouro-clara)}
-.fig.taca .fig-data{color:var(--ouro)}
+
 
 /* ---------- Divisória: selo, contagem e barra ---------- */
 .divisoria-selos b{font-size:1.5rem;line-height:1;color:var(--tinta);font-variant-numeric:tabular-nums}
@@ -721,14 +557,7 @@ input:focus,select:focus{border-color:var(--primaria)}
 .selo-fase.fase-prorrogacao{background:var(--alerta-fundo);border-color:var(--alerta-borda);color:var(--alerta-tinta)}
 .selo-fase.fase-fechada{background:var(--tinta);border-color:var(--tinta);color:var(--clara)}
 
-/* ---------- Cartão do pacote ---------- */
-.pacote-cartao{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-.pacote-corpo{flex:1 1 240px;min-width:0}
-.pacote-corpo h2{font-size:1.05rem}
-.pacote-corpo .sub{margin:3px 0 0}
-.pacote-recado{margin:9px 0 0;font-size:.94rem;font-weight:600;color:var(--tinta)}
-.pacote-cartao.tem-pacote{border-color:var(--primaria-borda);background:var(--primaria-fundo)}
-.pacote-cartao .bt-grande{flex:0 0 auto}
+
 
 /* ---------- Selo de contagem na aba ---------- */
 .selo-album{
@@ -764,15 +593,7 @@ input:focus,select:focus{border-color:var(--primaria)}
   margin:0;font-size:.78rem;font-weight:800;letter-spacing:2.2px;
   text-transform:uppercase;color:var(--ouro-clara);
 }
-/* Pacote genérico de futebol: três faixas, sem escudo, sem mascote. */
-.pacote-arte{
-  display:flex;width:min(44vw,164px);aspect-ratio:100/128;overflow:hidden;
-  border:2px solid var(--clara);border-radius:14px;background:var(--card);
-}
-.pacote-arte i{flex:1;display:block}
-.pacote-arte i:nth-child(1){background:var(--primaria)}
-.pacote-arte i:nth-child(2){background:var(--escura)}
-.pacote-arte i:nth-child(3){background:var(--clara)}
+
 .revelacao-figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .revelacao-fig{animation:fig-entra .42s cubic-bezier(.22,.9,.3,1) both}
 .revelacao-fig .fig{box-shadow:var(--sombra)}
@@ -813,14 +634,7 @@ input:focus,select:focus{border-color:var(--primaria)}
 .copa-id small{display:block;font-size:.78rem;font-weight:500;color:var(--suave)}
 .copa-pct{min-width:46px;text-align:right;font-weight:800;color:var(--primaria-texto);font-variant-numeric:tabular-nums}
 
-@media (min-width:600px){
-  .album-grade{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px}
-}
-@media (min-width:760px){
-  .album-grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
-  .fig{padding:10px;gap:7px}
-  .revelacao-figs{gap:16px}
-}
+@media (min-width:760px){ .revelacao-figs{gap:16px} }
 
 /* Quem pede menos movimento não vê animação nenhuma nesta tela. */
 @media (prefers-reduced-motion:reduce){
@@ -1504,6 +1318,8 @@ body.sem-animacao .folha-caixa{animation:none}
 </style>
 <link rel="stylesheet" href="./arena.css">
 <link rel="stylesheet" href="./progresso.css">
+<link rel="stylesheet" href="./album.css">
+<link rel="stylesheet" href="./boas-vindas.css">
 </head>
 <body>
 
@@ -1705,43 +1521,54 @@ body.sem-animacao .folha-caixa{animation:none}
   <!-- ================= TELA: ÁLBUM ================= -->
   <section class="tela oculto" id="tela-album">
 
-    <div class="cartao oculto" id="albumVazio">
-      <div class="faixas faixas-fina" style="margin:-18px -18px 16px"></div>
-      <h2>O Álbum da Copa</h2>
-      <p class="sub" id="albumVazioTexto"></p>
-      <div class="linha-bts" style="margin-top:16px">
-        <button class="bt bt-azul" id="btAlbumComecar">Escolher um modelo</button>
+    <div class="fichas oculto" id="albumTemporadas"></div>
+    <div class="oculto" id="albumVazio">
+      <div class="album-mostra" aria-hidden="true">
+        <img src="./assets/album/col-estadio.svg" alt="">
+        <img src="./assets/album/col-camisa.svg" alt="">
+        <img src="./assets/album/col-bola.svg" alt="">
       </div>
+      <h2>Álbum da Copa</h2>
+      <p id="albumVazioTexto"></p>
+      <button class="bt bt-azul" id="btAlbumComecar">Escolher um modelo</button>
+      <p class="album-dica">Cada pacote traz duas figurinhas sem repetição. Dez minutos de foco no dia já contam como um dia ativo.</p>
     </div>
 
     <div id="albumConteudo">
-
-      <!-- Um caderno de figurinhas aberto: no tablet deitado são duas páginas
-           com a dobra no meio; no celular e no tablet em pé, uma de cada vez. -->
-      <div class="fichas oculto" id="albumTemporadas" style="margin-bottom:12px"></div>
-
-      <div class="caderno" id="caderno">
-        <div class="caderno-folhas" id="cadernoFolhas"></div>
+      <div class="album-topo">
+        <h2>Álbum da Copa</h2>
+        <button id="btCapaAlbum">Capa</button>
+        <button id="btIndiceAlbum">Índice</button>
       </div>
-
-      <nav class="caderno-nav" aria-label="Navegação do álbum">
-        <button class="seta-pagina" id="btPaginaAnterior" aria-label="Página anterior">&lsaquo;</button>
-        <button class="bt bt-fantasma" id="btIndiceAlbum">Índice</button>
-        <button class="bt bt-fantasma" id="btCapaAlbum">Capa</button>
-        <span class="caderno-conta" id="cadernoConta" aria-hidden="true"></span>
-        <button class="seta-pagina" id="btProximaPagina" aria-label="Próxima página">&rsaquo;</button>
-      </nav>
-      <p class="so-leitor" id="cadernoAnuncio" role="status" aria-live="polite"></p>
-
-      <div class="cartao pacote-cartao" id="pacoteCartao">
-        <div class="pacote-corpo">
-          <h2 id="pacoteTitulo">Pacotes da Copa</h2>
-          <p class="sub" id="pacoteContagem"></p>
-          <p class="pacote-recado" id="pacoteRecado"></p>
+      <div id="pacoteCartao">
+        <div class="album-placar">
+          <span id="albumEdicao"></span>
+          <h3 id="albumCopa"></h3>
+          <div class="album-barra"><i id="albumAvanco"></i></div>
+          <span id="albumSaldo"></span>
         </div>
-        <button class="bt bt-azul bt-grande oculto" id="btAbrirPacote">Abrir pacote</button>
+        <img src="./assets/album/pacotes.svg" alt="">
+        <div class="pacote-corpo">
+          <h3 id="pacoteTitulo">Pacotes da Copa</h3>
+          <button class="oculto" id="btAbrirPacote">Abrir pacote</button>
+          <details id="pacoteDetalhes">
+            <summary>Como ganhar pacotes</summary>
+            <p id="pacoteContagem"></p>
+            <p id="pacoteRecado"></p>
+          </details>
+        </div>
       </div>
 
+      <!-- Uma folha em pé, um par com a dobra no meio em paisagem. -->
+      <div class="caderno" id="caderno">
+        <nav class="caderno-nav" aria-label="Navegação do álbum">
+          <button class="seta-pagina" id="btPaginaAnterior" aria-label="Página anterior">‹</button>
+          <span class="caderno-conta" id="cadernoConta" aria-hidden="true"></span>
+          <button class="seta-pagina" id="btProximaPagina" aria-label="Próxima página">›</button>
+        </nav>
+        <div class="caderno-folhas" id="cadernoFolhas"></div>
+        <p class="so-leitor" id="cadernoAnuncio" role="status" aria-live="polite"></p>
+      </div>
     </div>
 
   </section>
@@ -2454,6 +2281,50 @@ body.sem-animacao .folha-caixa{animation:none}
   </section>
 </main>
 
+<dialog id="boasVindas" aria-labelledby="boasTitulo" aria-describedby="boasDescricao">
+  <div class="boas-topo">
+    <div class="boas-marca">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+        <path fill="#0C89C8" d="M16 0 32 16 16 32 0 16Z"/>
+        <path fill="#FFF" d="M6 22 22 6 26 10 10 26Z"/>
+        <path fill="#061A2D" d="M9 25 25 9 29 13 13 29Z"/>
+      </svg>
+      Copeiro
+    </div>
+    <button type="button" id="boasExplorar">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+      Explorar o app
+    </button>
+  </div>
+  <div class="boas-torcida" aria-hidden="true"></div>
+  <div class="boas-conteudo">
+    <p class="boas-chamada">Bem-vindo ao Copeiro</p>
+    <h2 id="boasTitulo" tabindex="-1" autofocus>Bora entrar em campo?</h2>
+    <p id="boasDescricao">Escolhe a duração do teu primeiro bloco de estudo. O Copeiro marca o tempo e avisa quando for hora de parar.</p>
+    <div class="boas-opcoes" role="radiogroup" aria-label="Duração deste bloco">
+      <label><input type="radio" name="boasDuracao" value="5"><span>5 min</span></label>
+      <label><input type="radio" name="boasDuracao" value="15"><span>15 min</span></label>
+      <label><input type="radio" name="boasDuracao" value="30" checked><span>30 min</span></label>
+    </div>
+    <button type="button" id="boasComecar">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v16l14-8Z"/></svg>
+      <span>Começar 30 min</span>
+    </button>
+    <p class="boas-dica">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/>
+      </svg>
+      Quer colecionar figurinhas? Cria uma Copa no Álbum e ganha pacotes ao estudar em dias diferentes.
+    </p>
+    <button type="button" id="boasRestaurar">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l4 2"/>
+      </svg>
+      Restaurar backup
+    </button>
+  </div>
+</dialog>
+
 <!-- Modal reaproveitado: bloco concluído, fim de pausa e confirmações -->
 <div class="modal oculto" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
   <div class="modal-caixa">
@@ -2509,7 +2380,7 @@ body.sem-animacao .folha-caixa{animation:none}
   <div class="revelacao-caixa" aria-live="polite">
     <button class="bt bt-fantasma revelacao-pular" id="btPularRevelacao">Pular</button>
     <div class="revelacao-pacote" id="revelacaoPacote">
-      <div class="pacote-arte" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img src="./assets/album/pacotes.svg" alt="">
       <p>Pacote conquistado</p>
     </div>
     <div class="revelacao-figs oculto" id="revelacaoFigs"></div>
@@ -2826,7 +2697,8 @@ function carregaEstado() {
     // não faz sentido nenhum antes do primeiro bloco.
     estado.prefs.orientacaoMaisVista = true;
     estado.prefs.cenarioFoco = 'arena';
-    return;
+    // Só a ausência de dados caracteriza estreia. Uma leitura que falhou não conta.
+    return Armazem.ok && salvo === null;
   }
   // Quem já tinha prefs salvas sem abasPrincipais está migrando: a dica vale.
   const migrando = !!salvo.prefs && !Array.isArray(salvo.prefs.abasPrincipais);
@@ -2869,6 +2741,7 @@ function carregaEstado() {
     if (!modulo(id)) delete estado.prefs.indicadorVisto[id];
   });
   if (!migrando) estado.prefs.orientacaoMaisVista = true;
+  return false;
 }
 
 function normalizaRio(salvo) {
@@ -5934,6 +5807,7 @@ $('#btImportar').addEventListener('click', () => $('#arquivoImportar').click());
 $('#arquivoImportar').addEventListener('change', (ev) => {
   const arquivo = ev.target.files && ev.target.files[0];
   if (!arquivo) return;
+  if ($('#boasVindas').open) $('#boasVindas').close();
   const leitor = new FileReader();
   leitor.onload = () => {
     let dados;
@@ -7589,8 +7463,7 @@ function preenchimentoDoAlbum(ciclo) {
   let cheios = 0;
   PAGINAS_ALBUM.forEach((pag, i) => {
     itensDaPagina(ciclo, i).forEach((id) => {
-      const e = estados[id] && estados[id].estado;
-      if (e === 'colada' || e === 'em-jogo' || e === 'final') cheios++;
+      if (figurinhaVisivel(estados[id])) cheios++;
     });
   });
   return { cheios: cheios, total: total, pct: total ? Math.round((cheios / total) * 100) : 0 };
@@ -7791,16 +7664,7 @@ function abrePacote(ciclo) {
   return itens;
 }
 
-/* ---------- Arte das figurinhas ----------
-   SVG inline, sem cor escrita: cada forma usa a classe t1..t4 e cada traço
-   usa a classe linha, e o CSS pinta. Assim a MESMA arte serve de silhueta
-   chapada no espaço vazio e de figurinha cheia depois de colada — a leitura
-   vem do contorno, não da cor.
-
-   Identidade genérica de futebol: nenhum escudo, brasão, logotipo, mascote
-   ou nome de clube. Nada de <text>: a fonte não é garantida, e número de
-   camisa é desenhado em bloco.
-   ---------------------------------------------------------------------- */
+/* O tema neutro mantém os desenhos originais com as cores da preferência. */
 const ARTE_FIGURINHAS = {
   /* --- Palco da Copa --- */
   'col-estadio': '<svg viewBox="0 0 100 128"><path class="t2" d="M10 100V66Q50 30 90 66v34z"/><path class="t1" d="M18 96V72Q50 44 82 72v24z"/><rect class="t3" x="26" y="80" width="48" height="16" rx="2"/><rect class="t2" x="46" y="84" width="8" height="12"/><rect class="t1" x="8" y="100" width="84" height="10" rx="3"/><path class="linha" d="M10 100V66Q50 30 90 66v34z"/></svg>',
@@ -7960,7 +7824,9 @@ function vaiParaFolha(n, direcao) {
   ultimaVirada = direcao || 0;
   desenhaAlbum();
   const caixa = $('#caderno');
-  if (caixa) caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (caixa && caixa.getBoundingClientRect().top < 0) {
+    caixa.scrollIntoView({ block: 'start', behavior: animacoesLigadas() ? 'smooth' : 'instant' });
+  }
 }
 
 /** A primeira folha de uma Copa: a divisória do capítulo. */
@@ -7989,13 +7855,23 @@ function desenhaAlbum() {
   const temporada = temporadaDoAlbum();
   const ciclo = copaDoAlbum();
 
+  // O seletor continua acessível mesmo quando a temporada ainda não tem Copa.
+  const seletorT = $('#albumTemporadas');
+  const varias = estado.temporadas.length > 1;
+  seletorT.classList.toggle('oculto', !varias);
+  seletorT.innerHTML = varias ? estado.temporadas.map((t) => (
+    '<button class="ficha' + (temporada && t.id === temporada.id ? ' ativa' : '') +
+    '" data-temporada="' + escapaHTML(t.id) + '">' + escapaHTML(t.nome) + '</button>'
+  )).join('') : '';
+
   // Sem temporada nem Copa: convite, nunca cobrança
   $('#albumVazio').classList.toggle('oculto', !!ciclo);
   $('#albumConteudo').classList.toggle('oculto', !ciclo);
   if (!ciclo) {
     $('#albumVazioTexto').textContent = temporada
-      ? 'A temporada "' + temporada.nome + '" ainda não tem Copa. Abre a primeira na Estante e o capítulo aparece aqui inteiro, com todos os espaços à vista.'
-      : 'O álbum começa com uma temporada. Escolhe um modelo na Estante — ou monta a tua Copa na mão — e o capítulo aparece aqui inteiro, com todos os espaços à vista.';
+      ? 'Abre uma Copa na Estante para começar a coleção de ' + temporada.nome + '.'
+      : 'Escolhe uma temporada e transforma teus dias de estudo em figurinhas da torcida, do estádio e da campanha.';
+    $('#btAlbumComecar').textContent = temporada ? 'Abrir a Estante' : 'Escolher um modelo';
     return;
   }
 
@@ -8012,19 +7888,6 @@ function desenhaAlbum() {
     folhaRestaurada = true;
   }
   folhaAtual = Math.min(Math.max(0, folhaAtual), folhas.length - 1);
-
-  // Seletor de temporada — só aparece quando há mais de uma
-  const seletorT = $('#albumTemporadas');
-  if (estado.temporadas.length > 1) {
-    seletorT.classList.remove('oculto');
-    seletorT.innerHTML = estado.temporadas.map((t) => (
-      '<button class="ficha' + (temporada && t.id === temporada.id ? ' ativa' : '') +
-      '" data-temporada="' + escapaHTML(t.id) + '">' + escapaHTML(t.nome) + '</button>'
-    )).join('');
-  } else {
-    seletorT.classList.add('oculto');
-    seletorT.innerHTML = '';
-  }
 
   // Caderno aberto pareia folha par com folha ímpar; em pé, uma de cada vez.
   const aberto = cadernoAberto();
@@ -8044,11 +7907,16 @@ function desenhaAlbum() {
   const passo = aberto ? 2 : 1;
   $('#btPaginaAnterior').disabled = primeira <= 0;
   $('#btProximaPagina').disabled = primeira + passo >= folhas.length;
-  $('#cadernoConta').textContent = (folhaAtual + 1) + '/' + folhas.length;
+  const intervalo = aberto && primeira + 1 < folhas.length
+    ? (primeira + 1) + '–' + (primeira + 2) : String(primeira + 1);
+  $('#cadernoConta').textContent = intervalo + ' / ' + folhas.length;
+  $('#caderno').classList.toggle('com-grade', !aberto && folhas[primeira].tipo === 'pagina');
   $('#cadernoAnuncio').textContent = nomeDaFolha(folhas[folhaAtual]) +
     ' — página ' + (folhaAtual + 1) + ' de ' + folhas.length + '.';
 
-  desenhaCartaoDoPacote(ciclo);
+  // Ao folhear Copas passadas, o pacote pertence ao capítulo visível.
+  const exibida = folhas[folhaAtual].copa || ciclo;
+  desenhaCartaoDoPacote(exibida, temporada, copasDaTemporada(temporada).indexOf(exibida) + 1);
   guardaFolha(temporada);
 }
 
@@ -8065,24 +7933,25 @@ function nomeDaFolha(f) {
 
 function htmlDaFolha(folhas, i, temporada) {
   const f = folhas[i];
-  const lado = (i % 2 === 0) ? 'par' : 'impar';
-  const pe = f.tipo === 'capa' ? '' : '<p class="folha-pe">página ' + (i + 1) + '</p>';
   let corpo;
 
   if (f.tipo === 'capa') corpo = htmlDaCapa(temporada, folhas);
   else if (f.tipo === 'indice') corpo = htmlDoIndice(temporada, folhas);
-  else if (f.tipo === 'divisoria') corpo = htmlDaDivisoria(f);
+  else if (f.tipo === 'divisoria') corpo = htmlDaDivisoria(f) + acessosDoCapitulo(f.copa, i);
   else if (f.tipo === 'encerramento') corpo = htmlDoEncerramento(f);
   else if (f.tipo === 'retrospectiva') corpo = htmlDaRetrospectiva(temporada);
-  else corpo = htmlDaPaginaDeFigurinhas(f);
+  else corpo = htmlDaPaginaDeFigurinhas(f, i);
 
-  const extra = (f.tipo === 'capa' ? ' folha-capa'
-    : (f.tipo === 'divisoria' ? ' folha-divisoria'
-    : (f.tipo === 'encerramento' ? ' folha-divisoria folha-encerramento'
-    : (f.tipo === 'retrospectiva' ? ' folha-divisoria' : ''))));
+  const extra = {
+    capa: ' folha-capa',
+    divisoria: ' folha-divisoria',
+    encerramento: ' folha-divisoria folha-encerramento',
+    retrospectiva: ' folha-divisoria',
+    pagina: ' folha-colecao'
+  }[f.tipo] || '';
 
-  return '<section class="folha-album ' + lado + extra + '" aria-label="' +
-    escapaHTML(nomeDaFolha(f)) + ', página ' + (i + 1) + '">' + corpo + pe + '</section>';
+  return '<section class="folha-album' + extra + '" data-indice="' + i + '" aria-label="' +
+    escapaHTML(nomeDaFolha(f)) + ', página ' + (i + 1) + '">' + corpo + '</section>';
 }
 
 /* ---------- Capa ---------- */
@@ -8096,16 +7965,30 @@ function htmlDaCapa(temporada, folhas) {
   const de = copas.length ? copas[0].inicio : null;
   const ate = copas.length ? copas[copas.length - 1].fimPrevisto : null;
 
-  return '<div class="faixas faixas-larga capa-faixas" aria-hidden="true"></div>' +
-    '<p class="capa-edicao">Edição ' + (edicao > 0 ? edicao : 1) + '</p>' +
-    '<h3>' + escapaHTML(temporada ? temporada.nome : 'Temporada') + '</h3>' +
-    '<p class="capa-dono">' + escapaHTML(nomeDoDavi()) + '</p>' +
-    (de ? '<p class="capa-periodo">' + dataCurta(de) + ' → ' + dataCurta(ate) + '</p>' : '') +
-    '<span class="capa-selo"><i class="losango" aria-hidden="true"></i>Copeiro</span>' +
-    '<div class="capa-progresso">' +
-      '<p>' + cheios + ' de ' + total + ' figurinhas no álbum</p>' +
-      '<div class="album-barra"><i style="width:' + pct + '%"></i></div>' +
+  const atual = copaDoAlbum();
+  const inicio = folhaDaCopa(folhas, atual.id);
+  return '<div class="album-livro">' +
+      '<p class="capa-edicao">Edição ' + Math.max(1, edicao) + ' · ' + escapaHTML(nomeDoDavi()) + '</p>' +
+      '<h3>' + escapaHTML(temporada.nome) + '</h3>' +
+      (de ? '<p class="capa-periodo">' + dataCurta(de) + ' → ' + dataCurta(ate) + '</p>' : '') +
+      '<div class="capa-progresso">' +
+        '<p>' + cheios + ' de ' + total + ' figurinhas na temporada</p>' +
+        '<div class="album-barra"><i style="width:' + pct + '%"></i></div>' +
+      '</div></div>' +
+    '<div class="album-atalhos"><h4>Folhear ' + escapaHTML(atual.nome) + '</h4>' +
+      acessosDoCapitulo(atual, inicio) +
     '</div>';
+}
+
+/** Atalhos sem trocar a ordem das folhas nem os índices guardados. */
+function acessosDoCapitulo(ciclo, inicio) {
+  const estados = estadosDoAlbum(ciclo);
+  return '<div class="album-secoes">' + PAGINAS_ALBUM.map((pag, i) => {
+    const itens = itensVisiveisDaPagina(ciclo, i);
+    const cheios = itens.filter((id) => figurinhaVisivel(estados[id])).length;
+    return '<button data-folha="' + (inicio + 1 + i) + '"><span>' +
+      escapaHTML(pag.nome) + '</span><b>' + cheios + '/' + itens.length + '</b></button>';
+  }).join('') + '</div>';
 }
 
 /* ---------- Índice ---------- */
@@ -8166,27 +8049,33 @@ function htmlDaDivisoria(f) {
 
 /* ---------- Página de figurinhas ---------- */
 
-function htmlDaPaginaDeFigurinhas(f) {
+function figurinhaVisivel(est) {
+  return est && ['colada', 'em-jogo', 'final'].includes(est.estado);
+}
+
+function htmlDaPaginaDeFigurinhas(f, indice) {
   const ciclo = f.copa;
   const pag = PAGINAS_ALBUM[f.pagina];
   const estados = estadosDoAlbum(ciclo);
   const nums = numerosDoCapitulo(ciclo);
   const itens = itensVisiveisDaPagina(ciclo, f.pagina);
-  const cheios = itens.filter((id) => {
-    const e = estados[id] && estados[id].estado;
-    return e === 'colada' || e === 'em-jogo' || e === 'final';
-  }).length;
+  const cheios = itens.filter((id) => figurinhaVisivel(estados[id])).length;
+  const seguinte = PAGINAS_ALBUM[f.pagina + 1];
+  const avancar = itens.length === 5 && seguinte && !cadernoAberto()
+    ? '<button class="album-avancar" data-folha="' + (indice + 1) + '">' +
+      '<span aria-hidden="true">→</span>Próxima página<b>' + escapaHTML(seguinte.nome) + '</b></button>'
+    : '';
 
   return '<div class="folha-topo">' +
       '<h3>' + escapaHTML(pag.nome) + '</h3>' +
       '<span class="folha-conta">' + cheios + ' de ' + itens.length + '</span>' +
     '</div>' +
     '<div class="album-grade">' +
-      itens.map((id) => htmlDoEspaco(ciclo, id, estados[id] || { estado: 'vazio' }, nums[id])).join('') +
+      itens.map((id) => htmlDoEspaco(ciclo, id, estados[id] || { estado: 'vazio' }, nums[id])).join('') + avancar +
     '</div>' +
     (pag.tipo === 'reg'
       ? '<p class="album-pe-nota">Estes números contam o período desta Copa. Os da Estante e do Progresso têm escopo próprio.</p>'
-      : '');
+      : '<p class="album-dica">Toque numa figurinha para ampliar ou ver como conquistar.</p>');
 }
 
 /* ---------- Encerramento da Copa ---------- */
@@ -8227,7 +8116,7 @@ function htmlDaRetrospectiva(temporada) {
     const e = estatCiclo(c);
     minutos += e.minutos;
     blocos += e.blocos;
-    ativos += diasAtivosDaCopa(c, mapa);
+    ativos += diasAtivosDaCopa(c, mapa).length;
     cheios += preenchimentoDoAlbum(c).cheios;
     total += totalDeEspacos(c);
   });
@@ -8248,19 +8137,27 @@ function htmlDaRetrospectiva(temporada) {
 
 /* ---------- O cartão do pacote ---------- */
 
-function desenhaCartaoDoPacote(ciclo) {
+function desenhaCartaoDoPacote(ciclo, temporada, capitulo) {
+  const p = preenchimentoDoAlbum(ciclo);
+  $('#albumEdicao').textContent = temporada.nome + '  /  Cap.\u00a0' + doisDig(capitulo);
+  $('#albumCopa').textContent = ciclo.nome;
+  $('#albumAvanco').style.width = p.pct + '%';
+  $('#albumSaldo').textContent = p.cheios + ' de ' + p.total + ' figurinhas';
   const cfg = configDaCopa(ciclo);
   const fechados = pacotesParaAbrir(ciclo);
   const disponiveis = pacotesDisponiveis(ciclo);
   $('#pacoteTitulo').textContent = fechados
     ? (fechados === 1 ? '1 pacote pra abrir' : fechados + ' pacotes pra abrir')
-    : 'Pacotes da ' + ciclo.nome;
+    : disponiveis + ' de ' + cfg.pacotes + ' pacotes conquistados';
   $('#pacoteContagem').textContent = disponiveis + ' de ' + cfg.pacotes + ' pacotes conquistados · ' +
     (cfg.pacotes * 2) + ' colecionáveis no capítulo';
   $('#pacoteRecado').textContent = recadoDoProximoPacote(ciclo);
   const bt = $('#btAbrirPacote');
   bt.classList.toggle('oculto', fechados <= 0);
-  bt.textContent = fechados > 1 ? 'Abrir pacote (' + fechados + ')' : 'Abrir pacote';
+  bt.dataset.copa = ciclo.id;
+  bt.setAttribute('aria-label', 'Abrir pacote • ' + ciclo.nome);
+  $('#pacoteDetalhes summary').textContent = fechados ? 'Sobre os pacotes' : 'Ver condições';
+  $('#pacoteContagem').hidden = !fechados;
   $('#pacoteCartao').classList.toggle('tem-pacote', fechados > 0);
 }
 
@@ -8302,7 +8199,8 @@ function abreCartaoDaTaca(ciclo) {
   abreModal({
     titulo: 'Taça da ' + f.nome,
     frase: dataCurta(f.inicio) + ' → ' + dataCurta(f.fim),
-    detalhe: '<span class="taca-dados">' +
+    arena: 'figurinha',
+    detalhe: arteDaColecao('fim-copa') + '<span class="taca-dados">' +
       '<b aria-label="' + escapaHTML(descreveTempoAcumulado(f.minutos)) + '">' +
         formataTempoAcumulado(f.minutos) + '</b><span>estudadas</span>' +
       '<b>' + f.diasAtivos + '</b><span>dias ativos</span>' +
@@ -8314,18 +8212,20 @@ function abreCartaoDaTaca(ciclo) {
   });
 }
 
-/** Um espaço do álbum: silhueta e critério, arte cheia, ou registro. */
-function htmlDoEspaco(ciclo, id, est, numero) {
-  const fig = FIGURINHAS[id] || { nome: id, pagina: '' };
-  const classes = ['fig', est.estado];
-  if (id.indexOf('esp-') === 0) classes.push('especial');
-  if (id.indexOf('reg-') === 0) classes.push('registro');
-  if (id === 'fim-copa') classes.push('taca');
-  // Inclinação mínima, e só em parte das coladas: figurinha colada na mão
-  // nunca sai perfeitamente reta, mas o caderno não pode virar bagunça.
-  if (est.estado === 'colada' && numero && numero % 3 === 0) classes.push('torta');
+/** Os IDs vêm da lista fixa do capítulo. Não revelar a arte de um pacote fechado. */
+function arteDaColecao(id) {
+  if (estado.prefs.tema === 'neutro') return '<span class="album-neutro">' + ARTE_FIGURINHAS[id] + '</span>';
+  return '<img class="album-poster" src="assets/album/' + id + '.svg" alt="">';
+}
 
-  const arte = '<div class="fig-arte">' + (ARTE_FIGURINHAS[id] || '') + '</div>';
+function htmlDoEspaco(ciclo, id, est, numero, naRevelacao = false) {
+  const fig = FIGURINHAS[id];
+  const classes = ['fig', est.estado];
+  if (id.startsWith('esp-')) classes.push('especial');
+  if (id.startsWith('reg-')) classes.push('registro');
+  if (id === 'fim-copa') classes.push('taca');
+  const visivel = figurinhaVisivel(est);
+  const arte = visivel ? arteDaColecao(id) : '';
   // Registro numerico usa numero grande; registro de texto quebra e diminui.
   const ehTexto = /[A-Za-zÀ-ÿ]{3}/.test(String(est.valor || '').replace(/min|h$/g, ''));
   const valor = (est.estado === 'em-jogo' || est.estado === 'final')
@@ -8335,7 +8235,7 @@ function htmlDoEspaco(ciclo, id, est, numero) {
 
   let pe;
   if (est.estado === 'colada') {
-    pe = '<span class="fig-pe fig-data">' + dataCurta(est.em) + '</span>';
+    pe = '<span class="fig-pe fig-data">Colada em ' + dataCurta(est.em) + '</span>';
   } else if (est.estado === 'em-jogo') {
     pe = '<span class="fig-pe fig-selo">Em jogo</span>';
   } else if (est.estado === 'final') {
@@ -8343,19 +8243,18 @@ function htmlDoEspaco(ciclo, id, est, numero) {
   } else if (est.estado === 'no-pacote') {
     pe = '<span class="fig-pe fig-selo">No pacote</span>';
   } else {
-    pe = '<span class="fig-pe fig-criterio">' + escapaHTML(criterioDoEspaco(ciclo, id, est)) + '</span>';
+    const dica = id.startsWith('col-') ? 'Vem em um pacote' : criterioDoEspaco(ciclo, id, est);
+    pe = '<span class="fig-pe fig-criterio">' + escapaHTML(dica) + '</span>';
   }
 
-  const num = numero ? '<span class="fig-num" aria-hidden="true">' + numero + '</span>' : '';
-
-  // Todo espaço abre ampliado no toque, cheio ou vazio: é onde mora a data da
-  // conquista e a condição por extenso, sem sair da página.
-  return '<article class="' + classes.join(' ') + '" role="button" tabindex="0"' +
-    ' data-espaco="' + escapaHTML(id) + '" data-copa="' + escapaHTML(ciclo.id) + '"' +
+  const num = '<span class="fig-num" aria-hidden="true">' + doisDig(numero) + '</span>';
+  const acao = naRevelacao ? '' : ' role="button" tabindex="0" data-espaco="' + id +
+    '" data-copa="' + escapaHTML(ciclo.id) + '"';
+  return '<article class="' + classes.join(' ') + '"' + acao +
     ' aria-label="' + escapaHTML(rotuloDoEspaco(ciclo, id, est, numero)) + '">' +
-    num + '<div class="fig-quadro">' + arte + valor + '</div>' +
-    '<h4>' + escapaHTML(fig.nome) + '</h4>' + pe +
-    '</article>';
+    (arte ? '<div class="fig-quadro">' + arte + '</div>' : '') +
+    valor + '<div class="fig-ficha">' + num + '<div><h4>' + escapaHTML(fig.nome) + '</h4>' +
+    pe + '</div></div></article>';
 }
 
 const ESTADO_DO_ESPACO = {
@@ -8392,7 +8291,7 @@ function abreEspacoAmpliado(ciclo, id) {
 
   let detalhe;
   if (est.estado === 'colada') {
-    detalhe = 'Colada em ' + dataCurta(est.em) + '. Página: ' + fig.pagina + '.';
+    detalhe = 'Colada em ' + dataCurta(est.em) + '.';
   } else if (est.estado === 'no-pacote') {
     detalhe = 'Já é tua: está num pacote conquistado, esperando abertura. Sem prazo nenhum.';
   } else if (est.estado === 'em-jogo') {
@@ -8408,7 +8307,8 @@ function abreEspacoAmpliado(ciclo, id) {
   abreModal({
     titulo: (nums[id] ? nums[id] + ' · ' : '') + fig.nome,
     frase: fig.pagina + ' · ' + ciclo.nome,
-    detalhe: detalhe,
+    arena: 'figurinha',
+    detalhe: (figurinhaVisivel(est) ? arteDaColecao(id) : '') + detalhe,
     botoes: [{ texto: 'Fechar', tipo: 'bt-azul', acao: fechaModal }]
   });
 }
@@ -8470,6 +8370,14 @@ function abreRevelacao(ciclo) {
   if (!itens) { avisa('Álbum', 'Nenhum pacote fechado nesta Copa agora.'); return; }
 
   revelacao = { ciclo: ciclo, itens: itens };
+  // Pular pode ir direto à tela final, antes do primeiro quadro animado.
+  const estados = estadosDoAlbum(ciclo);
+  const nums = numerosDoCapitulo(ciclo);
+  $('#revelacaoFigs').innerHTML = itens.map((id, i) => (
+    '<div class="revelacao-fig" style="animation-delay:' + (i * 0.35) + 's">' +
+    htmlDoEspaco(ciclo, id, estados[id], nums[id], true) +
+    '<p class="revelacao-pagina">' + escapaHTML(FIGURINHAS[id].pagina) + '</p></div>'
+  )).join('');
   atualizaTudo();
   try { history.pushState({ revelacao: 1 }, ''); } catch (erro) { /* sem histórico, segue */ }
 
@@ -8478,15 +8386,17 @@ function abreRevelacao(ciclo) {
   caixa.classList.toggle('sem-animacao', !animacoesLigadas());
   somDePacote();
   vibra([120, 60, 180]);
-  $('#btPularRevelacao').focus();
+  trancaFundo(true);
 
   limpaTemposRevelacao();
   if (animacoesLigadas()) {
     mostraPassoDaRevelacao('pacote');
+    $('#btPularRevelacao').focus();
     temposRevelacao.push(setTimeout(() => mostraPassoDaRevelacao('figs'), 900));
     temposRevelacao.push(setTimeout(() => mostraPassoDaRevelacao('fim'), 3400));
   } else {
     mostraPassoDaRevelacao('figs');
+    $('#btPularRevelacao').focus();
     temposRevelacao.push(setTimeout(() => mostraPassoDaRevelacao('fim'), 1400));
   }
 }
@@ -8508,13 +8418,6 @@ function mostraPassoDaRevelacao(passo) {
   }
 
   if (passo === 'figs') {
-    const estados = estadosDoAlbum(ciclo);
-    const nums = numerosDoCapitulo(ciclo);
-    $('#revelacaoFigs').innerHTML = revelacao.itens.map((id, i) => (
-      '<div class="revelacao-fig" style="animation-delay:' + (i * 0.35) + 's">' +
-      htmlDoEspaco(ciclo, id, estados[id] || { estado: 'colada', em: chaveHoje() }, nums[id]) +
-      '<p class="revelacao-pagina">' + escapaHTML(FIGURINHAS[id].pagina) + '</p></div>'
-    )).join('');
     // O brilho é da revelação, e acaba nela: nada fica piscando no álbum.
     if (animacoesLigadas()) {
       $$('#revelacaoFigs .fig.especial, #revelacaoFigs .fig.taca').forEach((f) => f.classList.add('brilha'));
@@ -8532,16 +8435,19 @@ function mostraPassoDaRevelacao(passo) {
 
   }
 
-  // Passo final: progresso e o requisito exato do próximo pacote
+  // Primeiro os pacotes que já podem ser abertos, depois o próximo marco.
   limpaTemposRevelacao();
   const p = preenchimentoDoAlbum(ciclo);
   const faltam = pacotesParaAbrir(ciclo);
+  const recado = faltam > 0
+    ? (faltam === 1 ? 'Ainda tem 1 pacote pra abrir.' : 'Ainda tem ' + faltam + ' pacotes pra abrir.')
+    : recadoDoProximoPacote(ciclo);
   const cheio = p.cheios >= p.total;
   $('#revelacaoFrase').textContent = cheio ? fala('albumCheio', { pct: p.pct }) : fala('pacoteAberto');
   $('#revelacaoProgresso').innerHTML =
     '<div class="revelacao-num"><b>' + p.pct + '%</b><span>' + p.cheios + ' de ' + p.total + ' figurinhas</span></div>' +
     '<div class="album-barra"><i style="width:' + p.pct + '%"></i></div>' +
-    '<p class="sub">' + escapaHTML(recadoDoProximoPacote(ciclo)) + '</p>';
+    '<p class="sub">' + escapaHTML(recado) + '</p>';
   $('#revelacaoBotoes').innerHTML =
     (faltam > 0 ? '<button class="bt bt-azul" id="btProximoPacote">Abrir o próximo</button>' : '') +
     '<button class="bt" id="btFecharRevelacao">Ver no Álbum</button>';
@@ -8553,6 +8459,7 @@ function mostraPassoDaRevelacao(passo) {
   }
   // Fechar aqui abre a página da primeira figurinha do pacote: o Davi vê onde
   // ela foi parar sem precisar procurar.
+  $('#btFecharRevelacao').focus({ preventScroll: true });
   $('#btFecharRevelacao').addEventListener('click', () => {
     const primeira = revelacao && revelacao.itens && revelacao.itens[0];
     fechaRevelacao();
@@ -8569,9 +8476,10 @@ function fechaRevelacao() {
   limpaTemposRevelacao();
   revelacao = null;
   $('#revelacao').classList.add('oculto');
+  trancaFundo(false);
   atualizaTudo();
   const bt = $('#btAbrirPacote');
-  if (bt && !bt.classList.contains('oculto')) bt.focus();
+  (bt.classList.contains('oculto') ? $('#btIndiceAlbum') : bt).focus({ preventScroll: true });
 }
 
 /* ---------- Temporada e Copas na Estante ---------- */
@@ -8782,12 +8690,15 @@ $('#albumTemporadas').addEventListener('click', (ev) => {
   desenhaAlbum();
 });
 
-$('#btAbrirPacote').addEventListener('click', () => {
-  const ciclo = copaDoAlbum();
+$('#btAbrirPacote').addEventListener('click', (ev) => {
+  const ciclo = estado.ciclos.find((c) => c.id === ev.currentTarget.dataset.copa);
   if (ciclo) abreRevelacao(ciclo);
 });
 
-$('#btAlbumComecar').addEventListener('click', abreModelosDeTemporada);
+$('#btAlbumComecar').addEventListener('click', () => {
+  if (temporadaDoAlbum()) vaiPara('estante');
+  else abreModelosDeTemporada();
+});
 
 /* ---------- Virar a página ---------- */
 
@@ -8810,7 +8721,15 @@ $('#btIndiceAlbum').addEventListener('click', () => vaiParaFolha(1, 1));
 /* Toque nas folhas: índice, figurinha ampliada — e nada mais. */
 $('#cadernoFolhas').addEventListener('click', (ev) => {
   const ir = ev.target.closest('[data-folha]');
-  if (ir) { vaiParaFolha(Number(ir.dataset.folha), 1); return; }
+  if (ir) {
+    vaiParaFolha(Number(ir.dataset.folha), 1);
+    const inicio = $('#cadernoFolhas .folha-album[data-indice="' + folhaAtual + '"]');
+    if (inicio) {
+      inicio.tabIndex = -1;
+      inicio.focus({ preventScroll: true });
+    }
+    return;
+  }
   const espaco = ev.target.closest('[data-espaco]');
   if (!espaco) return;
   const copa = estado.ciclos.find((c) => c.id === espaco.dataset.copa);
@@ -8847,7 +8766,7 @@ $('#caderno').addEventListener('pointercancel', () => { arrasteCaderno = null; }
 
 /* Setas do teclado enquanto o Álbum está aberto. */
 document.addEventListener('keydown', (ev) => {
-  if (telaAtual !== 'album' || folha || revelacao) return;
+  if (telaAtual !== 'album' || folha || revelacao || !$('#modalTemporada').classList.contains('oculto')) return;
   if (!$('#modal').classList.contains('oculto')) return;
   if (ev.target.closest('input, textarea, select')) return;
   if (ev.key === 'ArrowRight') { ev.preventDefault(); viraPagina(1); }
@@ -9153,6 +9072,7 @@ function marcaAbaAtiva() {
 const FERRAMENTAS_DO_APP = [
   { ir: 'config', nome: 'Configurações', descricao: 'Ajuste foco, pausas, avisos e aparência.' },
   { ir: 'config:dados', nome: 'Backup e dados', descricao: 'Exporte e importe tudo que está neste aparelho.' },
+  { ir: 'boas-vindas', nome: 'Rever boas-vindas', descricao: 'Comece um bloco de 5, 15 ou 30 minutos.' },
   { ir: 'abas', nome: 'Organizar abas', descricao: 'Escolha os três atalhos da barra.' }
 ];
 
@@ -9262,6 +9182,8 @@ function vaiPara(nome, extra, doHistorico) {
     if (velha) sincronizaCampeonato(true);
   }
   if (nome === 'mais') desenhaMais();
+  // O tablet pode ter girado enquanto o Álbum estava em segundo plano.
+  if (nome === 'album' && cadernoAberto() !== $('#cadernoFolhas').classList.contains('aberto')) desenhaAlbum();
   desenhaRio();
   if (nome === 'abas') desenhaOrganizar();
   if (nome === 'config') abreConfig(extra || null);
@@ -9838,7 +9760,7 @@ function anotarNaArena(origem) {
 }
 
 function podeAbrirAnotacao() {
-  return !folha && $('#modal').classList.contains('oculto') && $('#modalTemporada').classList.contains('oculto');
+  return !folha && !$('#boasVindas').open && $('#modal').classList.contains('oculto') && $('#modalTemporada').classList.contains('oculto');
 }
 
 function tituloResultadoArena(parcial) {
@@ -10136,6 +10058,7 @@ document.addEventListener('click', (ev) => {
   if (!ir) return;
   const destino = ir.dataset.ir;
   if (destino === 'versao') { aplicaVersaoNova(); return; }
+  if (destino === 'boas-vindas') { abreBoasVindas(); return; }
   if (destino.indexOf('cat:') === 0) { vaiPara('config', destino.slice(4)); return; }
   if (destino.indexOf('config:') === 0) { vaiPara('config', destino.slice(7)); return; }
   vaiPara(destino);
@@ -10238,6 +10161,39 @@ function iniciaFoco(minutos) {
   if (usaRio()) iniciar();
   else pedeModoFoco(iniciar);
 }
+
+/* A escolha da estreia vale só para este bloco, como o aquecimento. */
+const boasVindas = $('#boasVindas');
+function abreBoasVindas() {
+  if (estado.timer) {
+    avisa('Boas-vindas', 'Encerra o bloco ou a pausa antes de rever as boas-vindas.');
+    return;
+  }
+  if (boasVindas.open || folha || !$('#modal').classList.contains('oculto')) return;
+  $('#boasVindas input[checked]').checked = true;
+  atualizaBotaoDeEstreia();
+  boasVindas.showModal();
+  boasVindas.scrollTop = 0;
+}
+
+function minutosDeEstreia() {
+  return Number($('#boasVindas input:checked').value);
+}
+
+function atualizaBotaoDeEstreia() {
+  $('#boasComecar span').textContent = 'Começar ' + minutosDeEstreia() + ' min';
+}
+
+boasVindas.addEventListener('change', atualizaBotaoDeEstreia);
+$('#boasExplorar').addEventListener('click', () => boasVindas.close());
+$('#boasRestaurar').addEventListener('click', () => $('#arquivoImportar').click());
+$('#boasComecar').addEventListener('click', () => {
+  if (!boasVindas.open || estado.timer) return;
+  const minutos = minutosDeEstreia();
+  boasVindas.close();
+  if (telaAtual !== 'foco') vaiPara('foco');
+  iniciaFoco(minutos);
+});
 
 $('#btPausaRio').addEventListener('click', comecaPausa);
 $('#btMovimentoRio').addEventListener('click', abrePerformanceDepoisDoBloco);
@@ -10471,6 +10427,7 @@ document.addEventListener('keydown', (ev) => {
 });
 
 window.addEventListener('popstate', (ev) => {
+  if (boasVindas.open) boasVindas.close();
   if (folha) { fechaFolha(); return; }
   if ($('#modal').dataset.arena) { fechaModal(); return; }
   if (typeof revelacao !== 'undefined' && revelacao) { fechaRevelacao(); return; }
@@ -10503,6 +10460,7 @@ let versaoAnunciada = false;
  */
 function podeTrocarDeVersao() {
   if (estado.timer) return false;
+  if (boasVindas.open) return false;
   if (folha) return false;
   if (typeof revelacao !== 'undefined' && revelacao) return false;
   if (!$('#modal').classList.contains('oculto')) return false;
@@ -10607,7 +10565,8 @@ if ('serviceWorker' in navigator) {
 /* ---- Início ---- */
 function inicia() {
   testesDeFormatacao();           // o formato de hora é regra: confere e avisa
-  carregaEstado();
+  // A sincronização abaixo grava o estado, e o convite consome o hash da URL.
+  const estreia = carregaEstado() && !location.hash && !location.search;
   pedePersistencia();             // pede ao Android pra não descartar os dados
   sincronizaMarcasEmSilencio();   // acerta recordes/marcos sem comemorar coisa velha
   // O álbum avança pelo calendário: pacote liberado com o app fechado está
@@ -10631,6 +10590,7 @@ function inicia() {
     else if (entradaCaso && /^[a-z0-9-]{1,60}$/.test(entradaCaso)) vaiPara('residencia', entradaCaso);
   }
   if (temLiga() && estado.campeonato.meuNome) sincronizaCampeonato(true);
+  if (estreia && Armazem.ok && telaAtual === 'foco') abreBoasVindas();
 
   // Primeiro toque em qualquer lugar destrava o áudio no Android
   document.addEventListener('pointerdown', garanteAudioUmaVez, { once: true });

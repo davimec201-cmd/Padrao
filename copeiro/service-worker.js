@@ -11,7 +11,7 @@
    esperaAVezOuAssume(), mais abaixo.
    ========================================================================= */
 
-const VERSAO = 'copeiro-v29';
+const VERSAO = 'copeiro-v30';
 
 /* Caminhos relativos: assim funciona igual em https://usuario.github.io/repo/copeiro/
    e em qualquer outra pasta, sem precisar ajustar nada. */
@@ -20,6 +20,40 @@ const ARQUIVOS = [
   './index.html',
   './arena.css',
   './progresso.css',
+  './album.css',
+  './boas-vindas.css',
+  './assets/album/arquibancada.svg',
+  './assets/album/col-apito.svg',
+  './assets/album/col-arquibancada.svg',
+  './assets/album/col-bandeirao.svg',
+  './assets/album/col-bola.svg',
+  './assets/album/col-bracadeira.svg',
+  './assets/album/col-bumbo.svg',
+  './assets/album/col-cachecol.svg',
+  './assets/album/col-camisa.svg',
+  './assets/album/col-chuteira.svg',
+  './assets/album/col-escalacao.svg',
+  './assets/album/col-estadio.svg',
+  './assets/album/col-faixa.svg',
+  './assets/album/col-gramado.svg',
+  './assets/album/col-ingresso.svg',
+  './assets/album/col-mosaico.svg',
+  './assets/album/col-placar.svg',
+  './assets/album/col-radio.svg',
+  './assets/album/col-rede.svg',
+  './assets/album/col-refletores.svg',
+  './assets/album/col-tunel.svg',
+  './assets/album/esp-apito.svg',
+  './assets/album/esp-estreia.svg',
+  './assets/album/esp-ritmo.svg',
+  './assets/album/fim-copa.svg',
+  './assets/album/pacotes.svg',
+  './assets/album/reg-blocos.svg',
+  './assets/album/reg-dias-ativos.svg',
+  './assets/album/reg-materia.svg',
+  './assets/album/reg-melhor-dia.svg',
+  './assets/album/reg-melhor-semana.svg',
+  './assets/album/reg-tempo.svg',
   './assets/arena/barlow-condensed-latin-600-normal.woff2',
   './assets/arena/barlow-condensed-latin-700-normal.woff2',
   './assets/arena/roboto-latin-400-normal.woff2',

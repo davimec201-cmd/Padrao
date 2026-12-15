@@ -4,6 +4,8 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const arena = fs.readFileSync(new URL('../arena.css', import.meta.url), 'utf8');
 const progresso = fs.readFileSync(new URL('../progresso.css', import.meta.url), 'utf8');
+const album = fs.readFileSync(new URL('../album.css', import.meta.url), 'utf8');
+const estreia = fs.readFileSync(new URL('../boas-vindas.css', import.meta.url), 'utf8');
 const worker = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
 
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
@@ -113,7 +115,7 @@ for (const id of [
   assert.ok(ids.includes(id), 'elemento obrigatório ausente: ' + id);
 }
 
-const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena, progresso).join('\n');
+const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena, progresso, album, estreia).join('\n');
 let nivel = 0;
 let comentario = false;
 for (let i = 0; i < estilos.length; i += 1) {
@@ -148,13 +150,21 @@ await instalacao;
 assert.ok(arquivos.includes('./index.html'));
 assert.ok(arquivos.includes('./arena.css'));
 assert.ok(arquivos.includes('./progresso.css'));
+for (const css of ['album.css', 'boas-vindas.css']) {
+  assert.ok(arquivos.includes('./' + css) && html.includes('href="./' + css + '"'));
+}
+// As artes são selecionadas em tempo de execução, inclusive no modo offline.
+const figurinhas = principal.match(/const FIGURINHAS = \{([\s\S]+?)\n\};/)[1];
+const idsAlbum = [...figurinhas.matchAll(/'([a-z-]+)':\s+\{ nome:/g)].map(m => m[1]);
+assert.equal(new Set(idsAlbum).size, 30);
+for (const id of idsAlbum) assert.ok(arquivos.includes('./assets/album/' + id + '.svg'), id);
 assert.ok(arquivos.includes('./performance-protocols.js'));
 for (const caminho of arquivos) {
   if (caminho === './') continue;
   const arquivo = fs.statSync(new URL('../' + caminho, import.meta.url));
   assert.ok(arquivo.isFile() && arquivo.size > 0, 'arquivo offline vazio: ' + caminho);
 }
-for (const [caminho] of (html + '\n' + arena + '\n' + progresso).matchAll(/\.\/assets\/[^"'()\s?#]+/g)) {
+for (const [caminho] of (html + '\n' + estilos).matchAll(/\.\/assets\/[^"'()\s?#]+/g)) {
   assert.ok(arquivos.includes(caminho), 'recurso ausente do cache offline: ' + caminho);
 }
 
