@@ -26,7 +26,7 @@ html:has(#boasVindas[open]){overflow:hidden}
 }
 #boasVindas button:active{opacity:.82}
 #boasVindas svg{display:block;flex:none}
-#boasVindas :is(button,.boas-dica) svg{
+#boasVindas button svg{
   width:20px;height:20px;fill:none;stroke:currentColor;
   stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
 }
@@ -43,7 +43,7 @@ html:has(#boasVindas[open]){overflow:hidden}
 #boasVindas #boasExplorar{font-size:17px}
 #boasVindas #boasExplorar:focus-visible{outline-color:#69ceff}
 #boasVindas .boas-torcida{
-  height:min(52.76vw,40vh,530px);
+  height:min(52.76vw,38vh,530px);
   background:var(--bv-noite) url('./assets/album/arquibancada.svg') center/cover no-repeat;
 }
 #boasVindas .boas-conteudo{
@@ -58,7 +58,7 @@ html:has(#boasVindas[open]){overflow:hidden}
   margin:14px 0 12px;outline:none;
   font:700 48px/1.2 BarlowArena,Arial,sans-serif;
 }
-#boasVindas :is(#boasDescricao,.boas-dica){color:#496179}
+#boasVindas #boasDescricao{color:#496179}
 #boasVindas .boas-opcoes{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:16px;margin:32px 0 18px;
@@ -83,21 +83,14 @@ html:has(#boasVindas[open]){overflow:hidden}
 }
 #boasVindas #boasComecar{min-height:66px;width:100%;background:var(--bv-azul);color:white}
 #boasVindas #boasComecar svg{width:22px;height:22px}
-#boasVindas .boas-dica{
-  display:flex;align-items:center;gap:18px;
-  border-top:1px solid var(--bv-linha);margin-top:30px;padding-top:22px;
-  font-size:17px;line-height:25px;
-}
-#boasVindas .boas-dica svg{width:30px;height:30px;color:var(--bv-azul)}
-#boasVindas #boasRestaurar{margin:25px auto 0;color:var(--bv-azul);font-size:17px}
+#boasVindas #boasRestaurar{margin:14px auto 0;color:var(--bv-azul);font-size:17px}
 
 /* Em telas mais baixas, preservar primeiro o espaço necessário para começar. */
 @media(max-height:1050px){
   #boasVindas{--bv-topo:calc(72px + env(safe-area-inset-top,0px))}
-  #boasVindas .boas-torcida{height:clamp(230px,100vh - 600px,40vh);background-size:contain}
+  #boasVindas .boas-torcida{height:clamp(198px,100vh - 642px,39vh);background-size:contain}
   #boasVindas .boas-conteudo{padding-top:30px}
   #boasVindas .boas-opcoes{margin:24px 0 14px}
-  #boasVindas .boas-dica{margin-top:22px;padding-top:18px}
   #boasVindas #boasRestaurar{margin-top:16px}
 }
 @media(max-width:599px),(max-height:650px){
@@ -116,8 +109,6 @@ html:has(#boasVindas[open]){overflow:hidden}
   #boasVindas label span{gap:6px;min-height:54px;font-size:20px;border-radius:11px}
   #boasVindas input:checked+span::after{width:10px;height:5px}
   #boasVindas #boasComecar{min-height:56px;font-size:17px;border-radius:11px}
-  #boasVindas .boas-dica{font-size:15px;line-height:21px;gap:12px;margin-top:20px;padding-top:16px}
-  #boasVindas .boas-dica svg{width:24px;height:24px}
   #boasVindas #boasRestaurar{font-size:15px;margin-top:12px}
 }
 /* Imagem à esquerda em tablets deitados, sem esticar a ilustração. */
@@ -130,4 +121,79 @@ html:has(#boasVindas[open]){overflow:hidden}
   #boasVindas .boas-torcida{height:auto;background-size:contain}
   #boasVindas .boas-conteudo{align-self:center}
   #boasVindas #boasTitulo{font-size:clamp(40px,4.3vw,48px)}
+}
+
+/* A tela do guia compartilha o diálogo, o fechamento e a proteção de atualização. */
+#boasVindas [hidden],#boasVindas.com-guia :is(.boas-torcida,.boas-conteudo){display:none}
+#boasVindas[open].com-guia{
+  display:block;background:white;
+  --guia-largura:min(790px,100% - 2 * var(--bv-margem));
+}
+#boasVindas #guiaSair{font-size:17px;color:white}
+#boasVindas #guiaSair:focus-visible{outline-color:#69ceff}
+#boasVindas .guia-cabecalho{
+  color:white;background:var(--bv-noite);border-bottom:5px solid #098bcb;
+}
+#boasVindas .guia-cabecalho>div{
+  width:var(--guia-largura);margin:auto;padding:32px min(40%,320px) 40px 0;
+  background:url('./assets/album/arquibancada.svg') center right/39% auto no-repeat;
+}
+#boasVindas .guia-cabecalho .boas-chamada{color:#69ceff}
+#boasVindas #guiaTitulo{color:white;font:700 48px/1.1 BarlowArena,Arial,sans-serif;margin:8px 0 12px;outline:none}
+#boasVindas #guiaDescricao{color:#d3e8f7;font-size:18px}
+#boasVindas .guia-corpo{width:var(--guia-largura);margin:30px auto 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#boasVindas .guia-opcoes{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  padding:5px;border-radius:16px;background:#edf3f7;margin-bottom:12px;
+}
+#boasVindas .guia-opcoes button{padding:0 4px;min-height:54px;color:#435c71;border-radius:12px}
+#boasVindas .guia-opcoes [aria-pressed=true]{background:var(--bv-azul);color:white}
+#boasVindas :is(#boasGuia,#guiaLista :where(button)){
+  width:100%;text-align:left;gap:20px;justify-content:flex-start;
+  padding:24px 12px;font-size:21px;line-height:1.25;color:var(--bv-noite);
+}
+#boasVindas #guiaLista button{border-radius:0;border-bottom:1px solid var(--bv-linha)}
+#boasVindas :is(#boasGuia,#guiaLista :where(button)) svg:first-child{
+  color:var(--bv-azul);background:#e6f3fc;width:54px;height:54px;padding:13px;box-sizing:border-box;border-radius:15px;
+}
+#boasVindas :is(#boasGuia,#guiaLista :where(button)) svg:last-child{color:var(--bv-azul);margin-left:auto}
+#boasVindas :is(#boasGuia,#guiaLista) small{
+  display:block;color:#496179;font:400 17px/1.42 RobotoArena,Arial,sans-serif;margin-top:5px;
+}
+#boasVindas #boasGuia{
+  margin-top:20px;border:1px solid var(--bv-linha);padding:14px 18px;font-size:19px;gap:16px;
+}
+#boasVindas #boasGuia small{margin-top:3px}
+#boasVindas .guia-rodape{text-align:center;margin-top:26px;color:#496179;font-size:16px;line-height:1.45}
+@media(hover:hover){
+  #boasVindas :is(#boasGuia,#guiaLista :where(button)):hover{background:#f3f9fd}
+}
+@media(max-height:900px){
+  #boasVindas[open].com-guia{--guia-largura:min(920px,100% - 2 * var(--bv-margem))}
+  #boasVindas .guia-cabecalho>div{padding-block:8px 16px;background-size:27% auto}
+  #boasVindas #guiaTitulo{font-size:42px;margin-block:6px 8px}
+  #boasVindas .guia-opcoes{margin-bottom:6px}
+  #boasVindas .guia-opcoes button{min-height:48px}
+  #boasVindas .guia-corpo{margin-top:16px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  #boasVindas #guiaLista button{padding-block:13px}
+  #boasVindas .guia-rodape{margin-top:14px}
+  #boasVindas #boasGuia{margin-top:18px}
+}
+@media(max-width:650px),(max-height:650px){
+  #boasVindas #guiaSair{font-size:15px;padding:0 4px}
+  #boasVindas .guia-cabecalho>div{padding:16px 0 22px;background:none}
+  #boasVindas #guiaTitulo{font-size:34px}
+  #boasVindas #guiaDescricao{font-size:16px}
+  #boasVindas .guia-corpo{margin-top:16px}
+  #boasVindas .guia-opcoes{padding:4px;gap:0;margin-bottom:4px}
+  #boasVindas .guia-opcoes button{font-size:15px;min-height:48px}
+  #boasVindas :is(#boasGuia,#guiaLista :where(button)){font-size:18px;padding:17px 2px;gap:12px}
+  #boasVindas #boasGuia{padding:12px}
+  #boasVindas :is(#boasGuia,#guiaLista :where(button)) svg:first-child{width:38px;height:38px;padding:8px;border-radius:10px}
+  #boasVindas :is(#boasGuia,#guiaLista) small,#boasVindas .guia-rodape{font-size:15px}
+  #boasVindas #guiaLista button svg:first-child{align-self:flex-start}
+}
+@media(max-width:380px){
+  #boasVindas :is(#boasGuia,#guiaLista :where(button)) svg:first-child{display:none}
+  #boasVindas .guia-opcoes button{font-size:14px}
 }

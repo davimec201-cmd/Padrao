@@ -254,3 +254,14 @@ body:not(.tema-arena) #fimCartas img{display:none}
   #tela-cartas .ct-hero .ct-summary{max-width:100%}
   #tela-cartas .ct-hero h3{min-height:64px;display:flex;align-items:center}
 }
+
+/* A carta de exemplo só existe na tela de baralho vazio. */
+#tela-cartas #exemploCarta{
+  margin-top:24px;padding:36px 28px 30px;border-radius:20px;
+  background:linear-gradient(90deg,#0c89c8 31%,white 31% 34%,#061a2d 34% 66%,white 66% 69%,#0c89c8 69%) top/100% 6px no-repeat,white;
+  border:1px solid var(--line);text-align:center;
+}
+#tela-cartas #perguntaExemplo{margin:12px auto 0;font-size:clamp(26px,4vw,34px)}
+#tela-cartas #exemploVerso{max-width:490px;margin:16px auto;color:var(--s)}
+#tela-cartas #exemploVerso strong{display:block;font:700 44px/1.2 BarlowArena,Arial,sans-serif;color:var(--b);margin-bottom:8px}
+#tela-cartas #exemploVirar{background:#e6f3fc;margin:22px auto 14px}
