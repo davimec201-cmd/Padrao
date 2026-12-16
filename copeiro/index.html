@@ -324,48 +324,7 @@ input:focus,select:focus{border-color:var(--primaria)}
 .trofeu .num-linha div span{font-size:.74rem;color:var(--suave);text-transform:uppercase;letter-spacing:.5px}
 .prateleira{height:10px;border-radius:0 0 var(--raio) var(--raio);background:linear-gradient(90deg,var(--tinta),var(--primaria));margin-top:14px}
 
-/* ---------- Cartas ---------- */
-.cartao-revisao{
-  background:var(--card);
-  border:1px solid var(--linha);border-radius:20px;box-shadow:var(--sombra);
-  min-height:clamp(220px,38vh,340px);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:16px;padding:26px 22px;text-align:center;
-  cursor:pointer;position:relative;overflow:hidden;
-}
-.cartao-revisao .faixa-topo{
-  position:absolute;left:0;right:0;top:0;height:6px;
-  background:var(--faixas);
-}
-.carta-texto{font-size:clamp(1.15rem,3.6vw,1.6rem);font-weight:700;line-height:1.4;max-width:38ch}
-.carta-resposta{font-size:clamp(1rem,3vw,1.35rem);font-weight:600;color:var(--primaria);line-height:1.45;max-width:40ch}
-.carta-lacuna{
-  background:var(--primaria-fundo);border-bottom:2px solid var(--primaria);border-radius:4px;
-  padding:0 6px;color:transparent;user-select:none;
-}
-.carta-lacuna.aberta{color:var(--primaria);background:var(--primaria-fundo);user-select:auto}
-.carta-dica{font-size:.82rem;color:var(--suave);letter-spacing:.4px}
-.carta-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:.78rem;color:var(--suave)}
-.carta-meta span{background:var(--papel);border:1px solid var(--linha);border-radius:999px;padding:3px 10px}
-.notas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.bt-nota{
-  min-height:66px;border-radius:16px;border:1px solid var(--linha);background:var(--card);
-  font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  transition:transform .12s ease;
-}
-.bt-nota:active{transform:scale(.96)}
-.bt-nota small{font-weight:600;font-size:.72rem;color:var(--suave)}
-.bt-nota.travei{border-color:var(--erro-borda);color:var(--erro);background:var(--erro-fundo)}
-.bt-nota.quase{border-color:var(--alerta-borda);color:var(--alerta-tinta);background:var(--alerta-fundo)}
-.bt-nota.bem{border-color:var(--primaria-borda);color:var(--primaria);background:var(--primaria-fundo)}
-.baralho li{align-items:flex-start}
-.baralho .frente{flex:1;min-width:0;font-weight:600}
-.baralho .frente small{display:block;font-weight:500;color:var(--suave);font-size:.78rem;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.selo-degrau{
-  font-size:.72rem;font-weight:800;color:var(--primaria);background:var(--primaria-fundo);
-  border:1px solid var(--primaria-borda);border-radius:999px;padding:3px 9px;white-space:nowrap;
-}
-.selo-degrau.hoje{background:var(--tinta);border-color:var(--tinta);color:var(--clara)}
+/* Contagem de revisões por dia */
 .barras-dia{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:12px}
 .barras-dia div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
 .barras-dia .haste{flex:1;width:100%;display:flex;align-items:flex-end}
@@ -1319,6 +1278,7 @@ body.sem-animacao .folha-caixa{animation:none}
 <link rel="stylesheet" href="./arena.css">
 <link rel="stylesheet" href="./progresso.css">
 <link rel="stylesheet" href="./album.css">
+<link rel="stylesheet" href="./cartas.css">
 <link rel="stylesheet" href="./boas-vindas.css">
 </head>
 <body>
@@ -1708,97 +1668,129 @@ body.sem-animacao .folha-caixa{animation:none}
   </section>
 
   <!-- ================= TELA: CARTAS ================= -->
-  <section class="tela oculto" id="tela-cartas">
-
-    <!-- Painel: números do baralho e as três portas de entrada -->
-    <div class="cartao" id="painelCartas">
-      <h2>Cartas da campanha</h2>
-      <p class="sub" id="resumoCartas"></p>
-      <div class="numeros">
-        <div class="numero destaque"><b id="cartasHoje">0</b><span>na fila de hoje</span></div>
-        <div class="numero"><b id="cartasBaralho">0</b><span>no baralho</span></div>
-        <div class="numero"><b id="cartasDominadas">0</b><span>no último degrau</span></div>
+  <section class="tela oculto" id="tela-cartas" aria-label="Cartas">
+    <div id="painelCartas">
+      <div class="ct-top">
+        <h2>Cartas</h2>
+        <button class="ct-btn" id="btNovaCarta"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Nova carta</button>
       </div>
-      <div class="linha-bts" style="margin-top:16px">
-        <button class="bt bt-azul bt-grande" id="btRevisarFila">Revisar a fila</button>
-        <button class="bt" id="btRevisarLivre">Rever o que eu quiser</button>
-        <button class="bt" id="btNovaCarta">Nova carta</button>
+      <div class="ct-hero">
+        <div>
+          <p class="ct-tag" id="rotuloFila">Fila de hoje</p>
+          <h3 id="cartasHoje"></h3>
+          <p class="ct-summary" id="resumoCartas"></p>
+          <div class="ct-actions">
+            <button class="ct-btn" id="btRevisarFila"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M6 4v16l14-8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Revisar agora</span></button>
+            <button class="ct-plain" id="btRevisarLivre"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M3 6h2.5c4 0 8 12 12 12H21m-3-3 3 3-3 3M3 18h2.5c1.6 0 3.1-1.8 4.4-4m4-5C15 7.3 16.3 6 17.5 6H21m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Treino livre</button>
+          </div>
+        </div>
+        <img src="./assets/cartas/baralho.svg" alt="">
       </div>
     </div>
-
-    <!-- Revisor -->
-    <div class="cartao oculto" id="painelRevisor">
-      <p class="sub" id="revisorPasso"></p>
-      <div class="cartao-revisao" id="cartaoRevisao">
-        <div class="faixa-topo"></div>
-        <div class="carta-texto" id="cartaFrente"></div>
-        <div class="carta-resposta oculto" id="cartaVerso"></div>
-        <div class="carta-dica" id="cartaDica">toca pra ver a resposta</div>
-        <div class="carta-meta" id="cartaMeta"></div>
+    <div id="painelBaralho">
+      <div class="ct-tools">
+        <h3>Meu baralho</h3>
+        <label class="ct-search"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M20.8 21l-4.5-4.6M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="search" id="buscaCartas" aria-label="Buscar pergunta ou assunto" placeholder="Buscar pergunta ou assunto" autocomplete="off"></label>
       </div>
-      <div class="notas oculto" id="notasRevisao">
-        <button class="bt-nota travei" data-nota="0">Travei<small>volta ainda hoje</small></button>
-        <button class="bt-nota quase" data-nota="1">Quase<small>mesmo intervalo</small></button>
-        <button class="bt-nota bem" data-nota="2">Mandei bem<small>sobe um degrau</small></button>
-      </div>
-      <div class="linha-bts" style="margin-top:14px">
-        <button class="bt bt-fantasma" id="btSairRevisor">Sair</button>
-        <button class="bt bt-fantasma" id="btEditarNoRevisor">Editar esta carta</button>
-        <button class="bt bt-fantasma oculto" id="btContinuarAlemTeto">Continuar mesmo assim</button>
+      <div class="ct-filters" id="filtrosBaralho" aria-label="Filtrar cartas" role="group"></div>
+      <p class="so-leitor" id="resumoBaralho" role="status"></p>
+      <div class="ct-table">
+        <div class="ct-thead ct-tag" aria-hidden="true"><span>Pergunta</span><span>Degrau</span><span>Revisão</span></div>
+        <ul id="listaBaralho"></ul>
+        <div id="baralhoSemResultados" class="ct-zero oculto">
+          <h3>Nenhuma carta encontrada</h3>
+          <button class="ct-btn ct-soft" id="btVerTodasCartas">Ver todas</button>
+        </div>
       </div>
     </div>
-
-    <!-- Editor -->
-    <div class="cartao oculto" id="painelEditor">
-      <h2 id="tituloEditor">Nova carta</h2>
-      <p class="sub">Escreve <code>{{assim}}</code> na frente pra virar lacuna, e o verso fica opcional.</p>
-      <div class="campos">
-        <div>
-          <label class="rot" for="campoFrente">Frente</label>
-          <input type="text" id="campoFrente" maxlength="240" placeholder="Ex.: Antídoto da intoxicação por {{paracetamol}}">
+    <div class="oculto ct-reviewer" id="painelRevisor">
+      <div class="ct-top">
+        <button class="ct-btn" id="btSairRevisor"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M19 12H4m7-7-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Sair</button>
+        <h2 id="tituloRevisor">Fila de hoje</h2>
+        <button class="ct-btn" id="btEditarNoRevisor"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 20h9M16 4l4 4M4 16l-1 5 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Editar</button>
+      </div>
+      <div id="rodadaCartas" class="ct-reading">
+        <div class="ct-progress"><span id="revisorPasso" role="status"></span><div class="ct-track" aria-hidden="true"><i></i></div></div>
+        <div id="cartaoRevisao" class="ct-sheet">
+          <div class="ct-band"><h3><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="assuntoRevisao"></span></h3></div>
+          <div class="ct-face">
+            <span class="ct-tag" id="rotuloFrente">Pergunta</span>
+            <div id="cartaFrente" class="ct-prompt"></div>
+          </div>
+          <div id="cartaVerso" class="ct-answer oculto">
+            <span class="ct-tag">Resposta</span><strong></strong>
+          </div>
+          <div class="ct-meta ct-between" id="cartaMeta"></div>
         </div>
-        <div>
-          <label class="rot" for="campoVerso">Verso</label>
-          <input type="text" id="campoVerso" maxlength="240" placeholder="Ex.: N-acetilcisteína">
+        <div class="ct-stack"></div>
+        <div id="cartaDica">
+          <button class="ct-btn ct-primary ct-reveal" id="btVirarCarta" aria-describedby="cartaFrente"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M1 12Q12-5 23 12Q12 29 1 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Mostrar resposta</button>
+          <p class="ct-hint">Ou toca na carta para virar.</p>
         </div>
-        <div>
-          <label class="rot" for="campoAssuntoCarta">Assunto</label>
-          <input type="text" id="campoAssuntoCarta" list="listaAssuntos" maxlength="60" placeholder="Herda o último assunto usado">
+        <div id="notasRevisao" class="oculto">
+          <h3 class="ct-assessment">Como foi lembrar?</h3>
+          <div class="ct-grades">
+            <button class="ct-grade" data-nota="0"><span class="ct-iconrow"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Travei</span><small></small></button>
+            <button class="ct-grade" data-nota="1"><span class="ct-iconrow"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M5 8h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Quase</span><small></small></button>
+            <button class="ct-grade" data-nota="2"><span class="ct-iconrow"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M4 16l8-8 8 8M4 10l8-8 8 8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Mandei bem</span><small></small></button>
+          </div>
         </div>
       </div>
-      <div class="campos campos-3" id="camposAvancados" style="margin-top:14px">
-        <div>
-          <label class="rot" for="campoDegrau">Degrau</label>
-          <select id="campoDegrau" style="width:100%;min-height:56px;padding:0 14px;border:1px solid var(--linha);border-radius:12px;background:#fff"></select>
-        </div>
-        <div>
-          <label class="rot" for="campoProxima">Próxima revisão</label>
-          <input type="date" id="campoProxima">
-        </div>
-        <div>
-          <label class="rot" for="campoAposentada">Estado</label>
-          <select id="campoAposentada" style="width:100%;min-height:56px;padding:0 14px;border:1px solid var(--linha);border-radius:12px;background:#fff">
-            <option value="0">Na ativa</option>
-            <option value="1">Guardada</option>
-          </select>
-        </div>
-      </div>
-      <div class="linha-bts" style="margin-top:16px">
-        <button class="bt bt-azul" id="btSalvarCarta">Salvar</button>
-        <button class="bt" id="btSalvarEOutra">Salvar e criar outra</button>
-        <button class="bt bt-fantasma" id="btCancelarCarta">Cancelar</button>
-        <button class="bt bt-perigo oculto" id="btApagarCarta">Apagar</button>
+      <div id="fimCartas" class="ct-zero ct-panel oculto">
+        <img src="./assets/cartas/baralho.svg" alt="">
+        <h3 tabindex="-1"></h3><p></p>
+        <button class="ct-btn ct-primary oculto" id="btContinuarAlemTeto">Continuar mesmo assim</button>
+        <button class="ct-btn ct-soft" id="btVoltarCartas">Voltar ao baralho</button>
       </div>
     </div>
-
-    <!-- Baralho -->
-    <div class="cartao" id="painelBaralho">
-      <h2>Baralho</h2>
-      <p class="sub" id="resumoBaralho"></p>
-      <div class="fichas" id="filtrosBaralho" style="margin-bottom:12px"></div>
-      <ul class="lista baralho" id="listaBaralho"></ul>
+    <div class="ct-editor oculto" id="painelEditor">
+      <div class="ct-top">
+        <h2 id="tituloEditor">Nova carta</h2>
+        <button class="ct-btn" id="btCancelarCarta">Cancelar</button>
+      </div>
+      <div class="ct-editorGrid">
+        <div class="ct-fields ct-panel">
+          <div>
+            <div class="ct-between">
+              <label for="campoFrente">Frente</label>
+              <button class="ct-btn ct-soft" id="btMarcarLacuna"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M7 5H4v14h3M17 5h3v14h-3M8 13h.1m3.9 0h.1m3.9 0h.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Marcar lacuna</button>
+            </div>
+            <textarea id="campoFrente" maxlength="240" rows="2" placeholder="Escreve a pergunta" aria-describedby="dicaLacuna"></textarea>
+            <small id="dicaLacuna">Seleciona o trecho que quer esconder ou usa {{chaves}}.</small>
+          </div>
+          <div>
+            <label for="campoVerso">Verso</label>
+            <textarea id="campoVerso" maxlength="240" rows="2" placeholder="Escreve a resposta" aria-describedby="dicaVerso"></textarea>
+            <small id="dicaVerso">Opcional se a frente tiver uma lacuna.</small>
+          </div>
+          <div>
+            <label for="campoAssuntoCarta">Assunto</label>
+            <input type="text" id="campoAssuntoCarta" list="listaAssuntos" maxlength="60" placeholder="Ex. Geografia">
+          </div>
+        </div>
+        <div>
+          <div id="previaCarta" class="ct-preview ct-panel">
+            <div class="ct-band"><h3><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 2 2 7l10 5 10-5-10-5zM2 12l10 5 10-5M2 17l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></h3></div>
+            <div class="ct-face"><span class="ct-tag">Prévia</span><span class="ct-prompt"></span></div>
+            <button class="ct-btn ct-soft" id="btVirarPrevia"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M1 12Q12-5 23 12Q12 29 1 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ver resposta</span></button>
+          </div>
+          <div class="ct-schedule ct-panel" id="camposAvancados">
+            <h3>Programação</h3>
+            <label>Degrau<select id="campoDegrau"></select></label>
+            <label>Revisão<input type="date" id="campoProxima"></label>
+            <label>Estado<select id="campoAposentada">
+              <option value="0">Na ativa</option>
+              <option value="1">Guardada</option>
+            </select></label>
+          </div>
+        </div>
+      </div>
+      <div class="ct-savebar">
+        <button class="ct-btn ct-danger oculto" id="btApagarCarta"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Apagar</button>
+        <button class="ct-btn" id="btSalvarEOutra"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvar e criar outra</button>
+        <button class="ct-btn ct-primary" id="btSalvarCarta"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvar carta</button>
+      </div>
     </div>
-
   </section>
 
   <!-- ================= TELA: TABELA ================= -->
@@ -5858,6 +5850,10 @@ $('#arquivoImportar').addEventListener('change', (ev) => {
             temporadaAberta = null;
             capituloAberto = null;
             copaEmEdicao = null;
+            cartaEmEdicao = null;
+            mostraPainelDeCartas('painel');
+            $('#buscaCartas').value = '';
+            filtroBaralho = 'ativas';
             fechaModal();
             desenhaSaudacao();
             atualizaTudo();
@@ -5979,7 +5975,7 @@ function filaDeCartas() {
 
 /** Data da próxima revisão pelo degrau, sem nunca passar da data da prova. */
 function dataDaProxima(carta) {
-  const nivel = Math.min(Math.max(carta.nivel || 0, 0), ESCADA_CARTAS.length - 1);
+  const nivel = nivelDaCarta(carta);
   let proxima = chaveMais(chaveHoje(), ESCADA_CARTAS[nivel]);
   const alvo = fimDaCampanhaDasCartas();
   const daTemporada = copasDoBaralho();
@@ -6036,16 +6032,39 @@ function respondeCarta(carta, nota, contando) {
 
 const temLacuna = (txt) => /\{\{.+?\}\}/.test(txt || '');
 
+
+// A lacuna fechada não expõe a solução, nem para um leitor de tela.
 function comLacunas(txt, aberta) {
-  return escapaHTML(txt).replace(/\{\{(.+?)\}\}/g, (todo, dentro) =>
-    '<span class="carta-lacuna' + (aberta ? ' aberta' : '') + '">' + dentro + '</span>');
+  return escapaHTML(txt).replace(/\{\{(.+?)\}\}/g, (_, dentro) =>
+    aberta ? '<mark>' + dentro + '</mark>' : '<span class="ct-gap" role="img" aria-label="lacuna"></span>');
+}
+
+function nivelDaCarta(carta) {
+  return Math.max(0, Math.min(ESCADA_CARTAS.length - 1, Math.trunc(Number(carta.nivel)) || 0));
+}
+
+function degrausDaCarta(carta) {
+  const nivel = nivelDaCarta(carta);
+  return '<span class="ct-steps" role="img" aria-label="Degrau ' + (nivel + 1) + ' de ' + ESCADA_CARTAS.length + '">' +
+    ESCADA_CARTAS.map((_, i) => '<i' + (i <= nivel ? ' class="ct-ok"' : '') + '></i>').join('') + '</span>';
+}
+
+function intervaloDaNota(carta, nota) {
+  if (nota === 0) return 'Volta nesta sessão';
+  if (!revisao.contando) return 'Mantém a data';
+  if (emRetaFinal()) return 'Na reta final';
+  const nivel = nivelDaCarta(carta) + (nota === 2 ? 1 : 0);
+  const dias = diasEntre(chaveHoje(), dataDaProxima({ ...carta, nivel }));
+  if (dias < 1) return 'Hoje';
+  return dias === 1 ? 'Amanhã' : 'Em ' + dias + ' dias';
 }
 
 /* ---------- Painéis ---------- */
 
 function mostraPainelDeCartas(qual) {
+  if (qual === 'painel') revisao = null;
   $('#painelCartas').classList.toggle('oculto', qual === 'revisor' || qual === 'editor');
-  $('#painelBaralho').classList.toggle('oculto', qual === 'revisor' || qual === 'editor');
+  $('#painelBaralho').classList.toggle('oculto', qual !== 'painel' || !estado.cartas.length);
   $('#painelRevisor').classList.toggle('oculto', qual !== 'revisor');
   $('#painelEditor').classList.toggle('oculto', qual !== 'editor');
 }
@@ -6084,63 +6103,103 @@ function cartaAtual() {
 function desenhaRevisor() {
   const carta = cartaAtual();
   if (!carta) { desenhaFimDaRevisao(); return; }
-
-  $('#revisorPasso').textContent = 'Carta ' + (revisao.indice + 1) + ' de ' + revisao.lista.length +
-    (revisao.contando ? '' : ' · treino livre, não mexe nas datas');
-
-  const frente = $('#cartaFrente');
-  const verso = $('#cartaVerso');
-  if (temLacuna(carta.frente)) {
-    frente.innerHTML = comLacunas(carta.frente, revisao.virada);
-  } else {
-    frente.textContent = carta.frente;
+  const { indice, lista, virada, contando } = revisao;
+  $('#fimCartas').classList.add('oculto');
+  $('#rodadaCartas').classList.remove('oculto');
+  $('#btEditarNoRevisor').classList.remove('oculto');
+  $('#tituloRevisor').textContent = contando ? 'Fila de hoje' : 'Treino livre';
+  $('#revisorPasso').textContent = 'Carta ' + (indice + 1) + ' de ' + lista.length;
+  const barra = $('#rodadaCartas .ct-track');
+  const passo = 100 / lista.length;
+  barra.firstElementChild.style.width = passo * (indice + 1) + '%';
+  barra.style.maskImage = lista.length > 20 ? 'none' :
+    'repeating-linear-gradient(90deg, black 0 calc(' + passo + '% - 4px), transparent calc(' + passo + '% - 4px) ' + passo + '%)';
+  $('#assuntoRevisao').textContent = carta.assunto;
+  $('#cartaoRevisao').classList.toggle('ct-turned', virada);
+  $('#rotuloFrente').textContent = virada && !carta.verso ? 'Resposta' : 'Pergunta';
+  $('#cartaFrente').innerHTML = comLacunas(carta.frente, virada);
+  $('#cartaFrente').parentElement.classList.toggle('ct-long', carta.frente.length > 65);
+  $('#cartaVerso strong').textContent = virada ? carta.verso || '' : '';
+  $('#cartaVerso').classList.toggle('ct-long', (carta.verso || '').length > 65);
+  $('#cartaVerso').classList.toggle('oculto', !virada || !carta.verso);
+  $('#cartaDica').classList.toggle('oculto', virada);
+  $('#notasRevisao').classList.toggle('oculto', !virada);
+  if (virada) {
+    $$('#notasRevisao [data-nota]').forEach(bt => {
+      bt.querySelector('small').textContent = intervaloDaNota(carta, Number(bt.dataset.nota));
+    });
   }
-  verso.textContent = carta.verso || '';
-  verso.classList.toggle('oculto', !revisao.virada || !carta.verso);
-  $('#cartaDica').classList.toggle('oculto', revisao.virada);
-  $('#notasRevisao').classList.toggle('oculto', !revisao.virada);
-  $('#btContinuarAlemTeto').classList.add('oculto');
-
-  $('#cartaMeta').innerHTML =
-    '<span>' + escapaHTML(carta.assunto) + '</span>' +
-    '<span>degrau ' + ((carta.nivel || 0) + 1) + ' de ' + ESCADA_CARTAS.length + '</span>' +
-    (carta.vezes ? '<span>' + carta.vezes + (carta.vezes === 1 ? ' revisão' : ' revisões') + '</span>' : '') +
-    (carta.guardada ? '<span>guardada</span>' : '');
+  const vezes = Number(carta.vezes) || 0;
+  $('#cartaMeta').innerHTML = '<div class="ct-row">' + degrausDaCarta(carta) + 'Degrau ' +
+    (nivelDaCarta(carta) + 1) + ' de ' + ESCADA_CARTAS.length + '</div><span>' +
+    (carta.guardada ? 'Guardada · ' : '') + vezes + (vezes === 1 ? ' revisão' : ' revisões') + '</span>';
 }
 
 function viraCarta() {
-  if (!revisao || revisao.virada) return;
+  if (!cartaAtual() || revisao.virada) return;
   revisao.virada = true;
   desenhaRevisor();
+  anuncia($('#cartaFrente').textContent + ' ' + $('#cartaVerso strong').textContent);
+  $('#notasRevisao button').focus({ preventScroll: true });
 }
 
 function respondeNoRevisor(nota) {
   const carta = cartaAtual();
-  if (!carta) return;
+  if (!carta || !revisao.virada) return;
   respondeCarta(carta, nota, revisao.contando);
-
-  // "Travei" volta ainda hoje: a carta vai pro fim da fila desta sessão
   if (nota === 0) revisao.lista.push(carta);
-
   revisao.indice++;
   revisao.virada = false;
   desenhaRevisor();
+  if (cartaAtual()) {
+    window.scrollTo({top: 0, behavior: 'instant'});
+    $('#btVirarCarta').focus({ preventScroll: true });
+  }
 }
 
 function desenhaFimDaRevisao() {
-  const feitas = revisao ? revisao.indice : 0;
-  const sobra = revisao ? revisao.sobra : [];
-  $('#revisorPasso').textContent = 'Sessão encerrada';
-  $('#cartaFrente').textContent = feitas + (feitas === 1 ? ' carta revisada' : ' cartas revisadas');
-  $('#cartaVerso').textContent = sobra.length
-    ? 'Ainda tem ' + sobra.length + ' esperando, se tu quiser seguir.'
-    : 'Baralho do dia limpo, ' + nomeDoDavi() + '.';
-  $('#cartaVerso').classList.remove('oculto');
-  $('#cartaDica').classList.add('oculto');
-  $('#cartaMeta').innerHTML = '';
-  $('#notasRevisao').classList.add('oculto');
+  const { indice, sobra, contando } = revisao;
+  $('#rodadaCartas').classList.add('oculto');
+  $('#btEditarNoRevisor').classList.add('oculto');
+  $('#fimCartas').classList.remove('oculto');
+  $('#fimCartas h3').textContent = indice + (indice === 1 ? ' revisão feita' : ' revisões feitas');
+  $('#fimCartas p').textContent = sobra.length
+    ? 'Ainda tem ' + sobra.length + (sobra.length === 1 ? ' carta' : ' cartas') + ' se quiser seguir.'
+    : contando ? 'Fim desta rodada.' : 'Treino livre concluído. As datas de revisão foram mantidas.';
   $('#btContinuarAlemTeto').classList.toggle('oculto', !sobra.length);
   atualizaTudo();
+  $('#fimCartas h3').focus();
+}
+
+function atualizaPreviaCarta(virada = false) {
+  const frente = $('#campoFrente').value.trim();
+  const verso = $('#campoVerso').value.trim();
+  const botao = $('#btVirarPrevia');
+  botao.disabled = !verso && !temLacuna(frente);
+  botao.setAttribute('aria-pressed', String(virada));
+  $('#btVirarPrevia span').textContent = virada ? 'Ver pergunta' : 'Ver resposta';
+  $('#previaCarta .ct-band span').textContent = $('#campoAssuntoCarta').value.trim() || 'Sem assunto';
+  $('#previaCarta .ct-tag').textContent = virada ? 'Resposta' : 'Prévia';
+  $('#previaCarta .ct-prompt').innerHTML = virada && verso
+    ? escapaHTML(verso) : comLacunas(frente || 'Escreve a pergunta na frente.', virada);
+}
+
+function marcaLacuna() {
+  const campo = $('#campoFrente');
+  const { selectionStart: inicio, selectionEnd: fim, value } = campo;
+  const trecho = value.slice(inicio, fim);
+  const antes = value.slice(0, inicio);
+  if (!trecho.trim() || /[{}\n]/.test(trecho) || antes.lastIndexOf('{{') > antes.lastIndexOf('}}')) {
+    avisa('Lacuna', 'Seleciona na frente da carta um trecho sem chaves, em uma só linha.');
+    return;
+  }
+  if (value.length + 4 > campo.maxLength) {
+    avisa('Lacuna', 'Encurta a pergunta para caberem as quatro chaves.');
+    return;
+  }
+  campo.setRangeText('{{' + trecho + '}}', inicio, fim, 'end');
+  campo.focus();
+  atualizaPreviaCarta();
 }
 
 /* ---------- Editor ---------- */
@@ -6163,6 +6222,7 @@ function abreEditor(carta) {
   $('#btApagarCarta').classList.toggle('oculto', !carta);
   $('#btSalvarEOutra').classList.toggle('oculto', !!carta);
 
+  atualizaPreviaCarta();
   mostraPainelDeCartas('editor');
   vaiPara('cartas');
   setTimeout(() => $('#campoFrente').focus(), 60);
@@ -6184,6 +6244,7 @@ function salvaCarta(criarOutra) {
   }
 
   const carta = cartaEmEdicao || cartaNova(frente, verso, '');
+  const { nivel, proximaEm, guardada } = carta;
   carta.frente = frente;
   carta.verso = verso;
   carta.assunto = $('#campoAssuntoCarta').value.trim() || 'Sem assunto';
@@ -6198,12 +6259,20 @@ function salvaCarta(criarOutra) {
     cartaEmEdicao = null;
     $('#campoFrente').value = '';
     $('#campoVerso').value = '';
+    atualizaPreviaCarta();
     $('#campoFrente').focus();
     atualizaTudo();
     return;
   }
   cartaEmEdicao = null;
-  mostraPainelDeCartas('painel');
+  // Uma nota logo após um reagendamento manual sobrescreveria a nova data.
+  const reagendada = nivel !== carta.nivel || proximaEm !== carta.proximaEm || guardada !== carta.guardada;
+  if (revisao && !reagendada) {
+    mostraPainelDeCartas('revisor');
+    desenhaRevisor();
+  } else {
+    mostraPainelDeCartas('painel');
+  }
   atualizaTudo();
 }
 
@@ -6233,67 +6302,64 @@ function apagaCartaAtual() {
 function desenhaCartas() {
   const fila = filaDeCartas();
   const baralho = cartasDaCampanha();
-  const dominadas = baralho.filter((c) => (c.nivel || 0) >= ESCADA_CARTAS.length - 1).length;
-
-  $('#cartasHoje').textContent = fila.length;
-  $('#cartasBaralho').textContent = baralho.length;
-  $('#cartasDominadas').textContent = dominadas;
-
-  const btFila = $('#btRevisarFila');
-  btFila.textContent = fila.length ? 'Revisar a fila (' + fila.length + ')' : 'Fila limpa';
-  btFila.disabled = !fila.length;
-
-  if (!estado.cartas.length) {
-    $('#resumoCartas').textContent = 'Nenhuma carta ainda. A primeira sai em dez segundos.';
-  } else if (emRetaFinal()) {
-    $('#resumoCartas').textContent = 'Reta final da campanha: hoje entra o baralho inteiro na fila.';
-  } else if (fila.length) {
-    $('#resumoCartas').textContent = fila.length + (fila.length === 1 ? ' carta pede revisão hoje.' : ' cartas pedem revisão hoje.');
-  } else {
-    const proxima = baralho.slice().sort((a, b) => (a.proximaEm < b.proximaEm ? -1 : 1))[0];
-    $('#resumoCartas').textContent = proxima
-      ? 'Nada vence hoje. A próxima volta em ' + dataCurta(proxima.proximaEm) + '.'
-      : 'Baralho vazio.';
-  }
-
-  desenhaBaralho();
+  const dominadas = baralho.filter(c => c.nivel >= ESCADA_CARTAS.length - 1).length;
+  const vazio = !estado.cartas.length;
+  const proxima = baralho.map(c => c.proximaEm).sort()[0];
+  $('#rotuloFila').textContent = vazio ? 'Primeiro treino' : emRetaFinal() ? 'Reta final' : 'Fila de hoje';
+  $('#cartasHoje').textContent = vazio ? 'Cria tua primeira carta'
+    : fila.length ? fila.length + (fila.length === 1 ? ' carta' : ' cartas') + ' para revisar' : 'Fila em dia';
+  const resumo = baralho.length + (baralho.length === 1 ? ' carta' : ' cartas') +
+    ' na campanha · ' + dominadas + ' no último degrau';
+  $('#resumoCartas').textContent = vazio ? 'Escreve uma pergunta e a resposta. A carta já entra na fila de hoje.'
+    : fila.length ? (emRetaFinal() ? 'A campanha inteira está na fila. ' : '') + resumo
+    : proxima ? 'Próxima revisão em ' + dataCurta(proxima) + '. ' + resumo
+    : 'Sem cartas ativas nesta campanha.';
+  const bt = $('#btRevisarFila');
+  bt.classList.toggle('oculto', !fila.length);
+  const teto = Math.max(1, estado.prefs.tetoCartas || 20);
+  $('#btRevisarFila span').textContent = fila.length > teto ? 'Revisar ' + teto + ' agora' : 'Revisar agora';
+  $('#btRevisarLivre').classList.toggle('oculto', vazio);
+  $('#btRevisarLivre').classList.toggle('ct-cta', !fila.length);
+  $('#btRevisarLivre').classList.toggle('ct-plain', !!fila.length);
+  const novo = $('#btNovaCarta');
+  const destino = $(vazio ? '#painelCartas .ct-actions' : '#painelCartas .ct-top');
+  if (novo.parentElement !== destino) destino.append(novo);
+  if (!$('#painelCartas').classList.contains('oculto')) $('#painelBaralho').classList.toggle('oculto', vazio);
+  desenhaBaralho(baralho, fila);
 }
 
-function desenhaBaralho() {
-  const filtros = [
-    { id: 'ativas', rotulo: 'Da campanha' },
-    { id: 'hoje', rotulo: 'Fila de hoje' },
-    { id: 'guardadas', rotulo: 'Guardadas' },
-    { id: 'todas', rotulo: 'Todas' }
-  ];
-  $('#filtrosBaralho').innerHTML = filtros.map((f) =>
-    '<button class="ficha' + (filtroBaralho === f.id ? ' ativa' : '') + '" data-filtro="' + f.id + '">' +
-    f.rotulo + '</button>').join('');
+function buscaSemAcentos(txt) {
+  return txt.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
 
-  let lista;
-  if (filtroBaralho === 'hoje') lista = filaDeCartas();
-  else if (filtroBaralho === 'guardadas') lista = estado.cartas.filter((c) => c.guardada);
-  else if (filtroBaralho === 'todas') lista = estado.cartas.slice();
-  else lista = cartasDaCampanha();
-
-  lista = lista.slice().sort((a, b) => (a.proximaEm < b.proximaEm ? -1 : a.proximaEm > b.proximaEm ? 1 : 0));
-
-  $('#resumoBaralho').textContent = lista.length
-    ? lista.length + (lista.length === 1 ? ' carta' : ' cartas') + ' — toca pra editar qualquer coisa.'
-    : 'Nada aqui ainda.';
-
-  $('#listaBaralho').innerHTML = lista.length ? lista.map((c) => {
-    const venceHoje = !c.guardada && c.proximaEm <= chaveHoje();
-    return '<li>' +
-      '<span class="frente" data-abrir="' + c.id + '">' + escapaHTML(c.frente.slice(0, 90)) +
-        '<small>' + escapaHTML(c.assunto) + (c.verso ? ' · ' + escapaHTML(c.verso.slice(0, 40)) : '') + '</small>' +
-      '</span>' +
-      '<span class="selo-degrau' + (venceHoje ? ' hoje' : '') + '">' +
-        (c.guardada ? 'guardada' : (venceHoje ? 'hoje' : dataCurta(c.proximaEm))) +
-      '</span>' +
-      '<button class="bt-editar" data-abrir="' + c.id + '" title="Editar">&#9998;</button>' +
-      '</li>';
-  }).join('') : '<li class="vazio">Nenhuma carta neste filtro.</li>';
+function desenhaBaralho(ativas = cartasDaCampanha(), hoje = filaDeCartas()) {
+  const grupos = {
+    ativas: ['Da campanha', ativas],
+    hoje: ['Fila de hoje', hoje],
+    guardadas: ['Guardadas', estado.cartas.filter(c => c.guardada)],
+    todas: ['Todas', estado.cartas]
+  };
+  $('#filtrosBaralho').innerHTML = Object.entries(grupos).map(([id, [nome, pool]]) => {
+    const ativo = filtroBaralho === id;
+    return '<button data-filtro="' + id + '" aria-pressed="' + ativo + '" class="' +
+      (ativo ? 'ct-active' : '') + '">' + nome + '<span>' + pool.length + '</span></button>';
+  }).join('');
+  const busca = buscaSemAcentos($('#buscaCartas').value.trim());
+  const lista = grupos[filtroBaralho][1].filter(c =>
+    !busca || buscaSemAcentos(c.frente + ' ' + c.assunto).includes(busca));
+  lista.sort((a, b) => a.proximaEm < b.proximaEm ? -1 : a.proximaEm > b.proximaEm ? 1 : 0);
+  const deHoje = new Set(hoje);
+  $('#resumoBaralho').textContent = lista.length + (lista.length === 1 ? ' carta' : ' cartas');
+  $('#baralhoSemResultados').classList.toggle('oculto', !!lista.length);
+  $('#baralhoSemResultados h3').textContent = busca ? 'Nenhuma carta encontrada' : 'Nenhuma carta neste filtro';
+  $('#listaBaralho').innerHTML = lista.map(c => {
+    const prazo = c.guardada ? 'Guardada' : deHoje.has(c) || c.proximaEm <= chaveHoje() ? 'Hoje' : dataCurta(c.proximaEm);
+    return '<li><button class="ct-item" data-abrir="' + escapaHTML(c.id) + '">' +
+      '<span><strong>' + comLacunas(c.frente, false) + '</strong><small>' + escapaHTML(c.assunto) + '</small></span>' +
+      degrausDaCarta(c) + '<span class="ct-date">' + prazo + '</span>' +
+      '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M12 20h9M16 4l4 4M4 16l-1 5 5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0Z" fill="none" stroke="var(--b)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button></li>';
+  }).join('');
 }
 
 /** Bloco de cartas dentro da tela de Progresso. */
@@ -6347,7 +6413,7 @@ $('#btRevisarLivre').addEventListener('click', () => {
   const daCampanha = cartasDaCampanha();
   const guardadas = estado.cartas.filter((c) => c.guardada);
   abreModal({
-    titulo: 'Rever o que tu quiser',
+    titulo: 'Treino livre',
     frase: 'Treino livre não mexe nas datas da fila.',
     detalhe: 'Escolhe o que entra. Podes repetir quantas vezes quiser.',
     botoes: [
@@ -6355,10 +6421,10 @@ $('#btRevisarLivre').addEventListener('click', () => {
           fechaModal();
           abreRevisor(embaralha(daCampanha), { contando: false, origem: 'livre' });
         } },
-      { texto: 'Campanhas antigas (' + guardadas.length + ')', tipo: '', acao: () => {
+      { texto: 'Guardadas (' + guardadas.length + ')', tipo: '', acao: () => {
           fechaModal();
           abreRevisor(embaralha(guardadas), { contando: false, origem: 'livre',
-            vazio: 'Nenhuma campanha encerrada tem cartas ainda.' });
+            vazio: 'Nenhuma carta guardada ainda.' });
         } },
       { texto: 'Cancelar', tipo: 'bt-fantasma', acao: fechaModal }
     ]
@@ -6375,6 +6441,20 @@ function embaralha(lista) {
 }
 
 $('#btNovaCarta').addEventListener('click', () => abreEditor(null));
+$('#btVoltarCartas').addEventListener('click', fechaRevisor);
+$('#btVirarCarta').addEventListener('click', viraCarta);
+$('#btMarcarLacuna').addEventListener('click', marcaLacuna);
+$('#painelEditor').addEventListener('input', () => atualizaPreviaCarta());
+$('#btVirarPrevia').addEventListener('click', (ev) => {
+  atualizaPreviaCarta(ev.currentTarget.getAttribute('aria-pressed') !== 'true');
+});
+$('#buscaCartas').addEventListener('input', () => desenhaBaralho());
+$('#btVerTodasCartas').addEventListener('click', () => {
+  $('#buscaCartas').value = '';
+  filtroBaralho = 'todas';
+  desenhaBaralho();
+  $('#buscaCartas').focus();
+});
 $('#btSairRevisor').addEventListener('click', fechaRevisor);
 $('#btEditarNoRevisor').addEventListener('click', () => {
   const carta = cartaAtual();
@@ -6400,7 +6480,7 @@ $('#btCancelarCarta').addEventListener('click', () => {
 $('#btApagarCarta').addEventListener('click', apagaCartaAtual);
 
 $('#campoVerso').addEventListener('keydown', (ev) => {
-  if (ev.key === 'Enter') { ev.preventDefault(); salvaCarta(true); }
+  if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); salvaCarta(true); }
 });
 
 $('#filtrosBaralho').addEventListener('click', (ev) => {
@@ -6408,6 +6488,7 @@ $('#filtrosBaralho').addEventListener('click', (ev) => {
   if (!bt) return;
   filtroBaralho = bt.dataset.filtro;
   desenhaBaralho();
+  $('#filtrosBaralho .ct-active').focus({ preventScroll: true });
 });
 
 $('#listaBaralho').addEventListener('click', (ev) => {

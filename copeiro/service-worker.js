@@ -11,7 +11,7 @@
    esperaAVezOuAssume(), mais abaixo.
    ========================================================================= */
 
-const VERSAO = 'copeiro-v30';
+const VERSAO = 'copeiro-v31';
 
 /* Caminhos relativos: assim funciona igual em https://usuario.github.io/repo/copeiro/
    e em qualquer outra pasta, sem precisar ajustar nada. */
@@ -21,6 +21,9 @@ const ARQUIVOS = [
   './arena.css',
   './progresso.css',
   './album.css',
+  './cartas.css',
+  './assets/cartas/baralho.svg',
+  './assets/cartas/tatica.svg',
   './boas-vindas.css',
   './assets/album/arquibancada.svg',
   './assets/album/col-apito.svg',

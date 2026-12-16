@@ -5,6 +5,7 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const arena = fs.readFileSync(new URL('../arena.css', import.meta.url), 'utf8');
 const progresso = fs.readFileSync(new URL('../progresso.css', import.meta.url), 'utf8');
 const album = fs.readFileSync(new URL('../album.css', import.meta.url), 'utf8');
+const cartas = fs.readFileSync(new URL('../cartas.css', import.meta.url), 'utf8');
 const estreia = fs.readFileSync(new URL('../boas-vindas.css', import.meta.url), 'utf8');
 const worker = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
 
@@ -115,7 +116,7 @@ for (const id of [
   assert.ok(ids.includes(id), 'elemento obrigatório ausente: ' + id);
 }
 
-const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena, progresso, album, estreia).join('\n');
+const estilos = [...html.matchAll(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).concat(arena, progresso, album, cartas, estreia).join('\n');
 let nivel = 0;
 let comentario = false;
 for (let i = 0; i < estilos.length; i += 1) {
@@ -150,7 +151,7 @@ await instalacao;
 assert.ok(arquivos.includes('./index.html'));
 assert.ok(arquivos.includes('./arena.css'));
 assert.ok(arquivos.includes('./progresso.css'));
-for (const css of ['album.css', 'boas-vindas.css']) {
+for (const css of ['album.css', 'cartas.css', 'boas-vindas.css']) {
   assert.ok(arquivos.includes('./' + css) && html.includes('href="./' + css + '"'));
 }
 // As artes são selecionadas em tempo de execução, inclusive no modo offline.
