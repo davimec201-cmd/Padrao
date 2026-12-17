@@ -1313,7 +1313,7 @@ body.sem-animacao .folha-caixa{animation:none}
   <!-- ================= TELA: FOCO ================= -->
   <section class="tela" id="tela-foco">
     <div class="so-arena arena-topo">
-      <h1 class="arena-marca"><img src="./icone-192.png" alt="" width="48" height="48">Copero</h1>
+      <h1 class="arena-marca"><img src="./icone-192.png" alt="" width="48" height="48">Copeiro</h1>
       <h2 class="arena-heading">Foco</h2>
       <button type="button" class="bt" id="btTelaArena">Voltar ao app</button>
       <button type="button" class="bt" id="btAnotarArena" aria-haspopup="dialog" aria-keyshortcuts="c">Anotar</button>
@@ -1540,6 +1540,7 @@ body.sem-animacao .folha-caixa{animation:none}
       <h2>Blocos de hoje</h2>
       <p class="sub" id="resumoHoje"></p>
       <ul class="lista" id="listaHoje"></ul>
+      <button class="bt bt-azul" data-ir="foco" id="historicoFoco">Ir para o foco</button>
     </div>
 
     <div class="cartao">
@@ -1686,6 +1687,13 @@ body.sem-animacao .folha-caixa{animation:none}
         </div>
         <img src="./assets/cartas/baralho.svg" alt="">
       </div>
+      <section id="exemploCarta" class="oculto" aria-labelledby="perguntaExemplo">
+        <p class="ct-tag">Carta de exemplo</p>
+        <h3 id="perguntaExemplo">Em que ano o Grêmio foi fundado?</h3>
+        <p id="exemploVerso" hidden><strong>1903</strong>Na revisão, escolhe Travei, Quase ou Mandei bem. A nota ajuda a definir quando a carta volta.</p>
+        <button type="button" id="exemploVirar" class="ct-btn" aria-controls="exemploVerso" aria-expanded="false">Mostrar resposta</button>
+        <small>Este exemplo não entra no teu baralho.</small>
+      </section>
     </div>
     <div id="painelBaralho">
       <div class="ct-tools">
@@ -1936,9 +1944,10 @@ body.sem-animacao .folha-caixa{animation:none}
     <div class="cartao">
       <div class="faixas faixas-fina" style="margin:-18px -18px 16px"></div>
       <h2>Mais</h2>
-      <p class="sub">Todas as ferramentas do Copeiro em um só lugar.</p>
+      <p class="sub">Aqui ficam as ferramentas que estão fora da barra e os ajustes do app.</p>
       <div class="linha-bts" style="margin-top:14px">
-        <button class="bt bt-azul" data-ir="abas">Organizar abas</button>
+        <button class="bt bt-azul" id="maisGuia" aria-haspopup="dialog">Guia do Copeiro</button>
+        <button class="bt" data-ir="abas">Organizar abas</button>
       </div>
     </div>
     <div id="maisCorpo"></div>
@@ -2287,12 +2296,13 @@ body.sem-animacao .folha-caixa{animation:none}
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
       Explorar o app
     </button>
+    <button type="button" id="guiaSair" hidden>Voltar ao início</button>
   </div>
   <div class="boas-torcida" aria-hidden="true"></div>
   <div class="boas-conteudo">
     <p class="boas-chamada">Bem-vindo ao Copeiro</p>
     <h2 id="boasTitulo" tabindex="-1" autofocus>Bora entrar em campo?</h2>
-    <p id="boasDescricao">Escolhe a duração do teu primeiro bloco de estudo. O Copeiro marca o tempo e avisa quando for hora de parar.</p>
+    <p id="boasDescricao">Escolhe quanto tempo quer estudar. Quando o relógio zerar, teu bloco entra no Histórico e no Progresso.</p>
     <div class="boas-opcoes" role="radiogroup" aria-label="Duração deste bloco">
       <label><input type="radio" name="boasDuracao" value="5"><span>5 min</span></label>
       <label><input type="radio" name="boasDuracao" value="15"><span>15 min</span></label>
@@ -2302,12 +2312,13 @@ body.sem-animacao .folha-caixa{animation:none}
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v16l14-8Z"/></svg>
       <span>Começar 30 min</span>
     </button>
-    <p class="boas-dica">
+    <button type="button" id="boasGuia" aria-controls="guiaCopeiro">
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/>
       </svg>
-      Quer colecionar figurinhas? Cria uma Copa no Álbum e ganha pacotes ao estudar em dias diferentes.
-    </p>
+      <span>Guia do Copeiro<small>Aprende a revisar, ganhar figurinhas e fazer backup.</small></span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
     <button type="button" id="boasRestaurar">
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l4 2"/>
@@ -2315,6 +2326,24 @@ body.sem-animacao .folha-caixa{animation:none}
       Restaurar backup
     </button>
   </div>
+  <section id="guiaCopeiro" hidden>
+    <div class="guia-cabecalho">
+      <div>
+        <p class="boas-chamada">Guia do Copeiro</p>
+        <h2 id="guiaTitulo" tabindex="-1">Por onde começar?</h2>
+        <p id="guiaDescricao">Toca numa opção pra ir direto à tela.</p>
+      </div>
+    </div>
+    <div class="guia-corpo">
+      <div class="guia-opcoes" role="group" aria-label="Assuntos do guia">
+        <button type="button" aria-controls="guiaLista" data-grupo-guia="estudo">Estudo</button>
+        <button type="button" aria-controls="guiaLista" data-grupo-guia="campanha">Campanha</button>
+        <button type="button" aria-controls="guiaLista" data-grupo-guia="app">Meu app</button>
+      </div>
+      <div id="guiaLista"></div>
+      <p class="guia-rodape">Pra rever este guia, abre <b>Mais</b> e toca em <b>Guia do Copeiro</b>.</p>
+    </div>
+  </section>
 </dialog>
 
 <!-- Modal reaproveitado: bloco concluído, fim de pausa e confirmações -->
@@ -4548,6 +4577,7 @@ let quantosMostrar = 30;
 function desenhaHistorico() {
   // Hoje
   const doDia = blocosDoDia(chaveHoje());
+  $('#historicoFoco').classList.toggle('oculto', !!estado.blocos.length);
   const minHoje = doDia.reduce((s, b) => s + b.minutos, 0);
   $('#resumoHoje').textContent = doDia.length
     ? formataTempoAcumulado(minHoje) + ' em ' + doDia.length + (doDia.length === 1 ? ' bloco' : ' blocos')
@@ -4557,7 +4587,7 @@ function desenhaHistorico() {
     '<span class="assunto">' + escapaHTML(b.assunto) + '</span>' +
     '<span class="dur">' + formataTempoAcumulado(b.minutos) + '</span>' +
     '<button class="bt-editar" data-editar="' + b.id + '" title="Trocar o assunto">&#9998;</button></li>'
-  )).join('') : '<li class="vazio">A lista de hoje começa no próximo bloco.</li>';
+  )).join('') : '<li class="vazio">Ao terminar um bloco de foco, ele aparece aqui.</li>';
 
   desenhaSemana();
   desenhaListaTudo();
@@ -6299,11 +6329,22 @@ function apagaCartaAtual() {
 
 /* ---------- Desenho da tela ---------- */
 
+function exibeVersoDoExemplo(virada) {
+  $('#exemploVerso').hidden = !virada;
+  const botao = $('#exemploVirar');
+  botao.setAttribute('aria-expanded', String(virada));
+  botao.textContent = virada ? 'Ocultar resposta' : 'Mostrar resposta';
+}
+
+$('#exemploVirar').addEventListener('click', () => exibeVersoDoExemplo($('#exemploVerso').hidden));
+
 function desenhaCartas() {
   const fila = filaDeCartas();
   const baralho = cartasDaCampanha();
   const dominadas = baralho.filter(c => c.nivel >= ESCADA_CARTAS.length - 1).length;
   const vazio = !estado.cartas.length;
+  $('#exemploCarta').classList.toggle('oculto', !vazio);
+  if (!vazio) exibeVersoDoExemplo(false);
   const proxima = baralho.map(c => c.proximaEm).sort()[0];
   $('#rotuloFila').textContent = vazio ? 'Primeiro treino' : emRetaFinal() ? 'Reta final' : 'Fila de hoje';
   $('#cartasHoje').textContent = vazio ? 'Cria tua primeira carta'
@@ -9854,6 +9895,14 @@ function mostraResultadoArena() {
   const { parcial, minutos, assunto } = resultadoArena;
   resultadoArena = null;
   const proxima = estado.rio.proximaAcao;
+  const botoes = [{ texto: 'Voltar ao foco', acao: fechaModal }];
+  if (Armazem.ok && estado.blocos.length === 1) {
+    botoes.unshift({ texto: 'Ver meu progresso', tipo: 'bt-azul', acao: () => {
+      fechaModal();
+      abrePainelProgresso($('#abaGeral'));
+      vaiPara('progresso');
+    } });
+  }
   abreModal({
     arena: 'resultado',
     titulo: tituloResultadoArena(parcial),
@@ -9861,7 +9910,7 @@ function mostraResultadoArena() {
     detalhe: escapaHTML(assunto) + ' · ' + minutos + ' min' +
       (Armazem.ok ? ' no histórico.' : ' de foco. Não foi possível salvar neste aparelho.') +
       (proxima ? '<div class="arena-salva"><b>Próxima ação</b>' + escapaHTML(proxima) + '</div>' : ''),
-    botoes: [{ texto: 'Voltar ao foco', acao: fechaModal }]
+    botoes
   });
 }
 
@@ -10138,11 +10187,23 @@ document.addEventListener('click', (ev) => {
   const ir = ev.target.closest('[data-ir]');
   if (!ir) return;
   const destino = ir.dataset.ir;
+  const peloGuia = !!ir.closest('#guiaCopeiro');
+  if (peloGuia) {
+    boasVindas.close();
+    if (destino === 'progresso') abrePainelProgresso($('#abaGeral'));
+  }
   if (destino === 'versao') { aplicaVersaoNova(); return; }
   if (destino === 'boas-vindas') { abreBoasVindas(); return; }
   if (destino.indexOf('cat:') === 0) { vaiPara('config', destino.slice(4)); return; }
   if (destino.indexOf('config:') === 0) { vaiPara('config', destino.slice(7)); return; }
   vaiPara(destino);
+  if (peloGuia) {
+    // O gatilho do diálogo fica oculto na tela anterior.
+    const tela = $('#tela-' + telaAtual);
+    const titulo = [...tela.querySelectorAll('h2')].find(h => h.getClientRects().length) || tela;
+    titulo.tabIndex = -1;
+    titulo.focus({ preventScroll: true });
+  }
 });
 
 $('#btEntendiMais').addEventListener('click', fechaOrientacaoDeMais);
@@ -10243,20 +10304,124 @@ function iniciaFoco(minutos) {
   else pedeModoFoco(iniciar);
 }
 
-/* A escolha da estreia vale só para este bloco, como o aquecimento. */
+/* Boas-vindas e guia do app */
 const boasVindas = $('#boasVindas');
-function abreBoasVindas() {
+
+/* O guia usa os mesmos destinos da barra e de Mais. Só um toque abre a tela.
+   Consultar as dicas não registra visitas, não inicia treinos nem chama a liga. */
+const GUIA = {
+  estudo: [
+    ['foco', 'Foco', 'Escolhe o assunto e a duração. Ao terminar, o bloco entra no Histórico e no Progresso.',
+      'M9 2h6M12 6a8 8 0 1 0 .01 0M12 10v4l3 2M18 7l2-2'],
+    ['cartas', 'Cartas', 'Cria uma pergunta em Nova carta. Tenta responder antes de virar e dá uma nota pra agendar a revisão.',
+      'm12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5'],
+    ['residencia', 'Caso do Dia', 'Escolhe um tema e resolve um caso. Acompanha teu desempenho no Mapa clínico do Progresso.',
+      'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 14h6M12 11v6'],
+    ['performance', 'Copeiro Performance', 'Ativa a opção de movimento pra incluir intervalos ativos entre os blocos de estudo.',
+      'M2 12h5l3-9 4 18 3-9h5']
+  ],
+  campanha: [
+    ['progresso', 'Progresso', 'Confere tuas horas na Visão geral. Em Campanhas, compara Copas e revisões de cartas.',
+      'M4 20v-6m6 6V8m6 12V4m5 16H2'],
+    ['album', 'Álbum', 'Soma 10 min de foco no dia pra contar um dia ativo. Os pacotes também dependem do calendário da Copa.',
+      'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15'],
+    ['estante', 'Estante', 'Escolhe um modelo de temporada e organiza as Copas. Cada Copa vira um capítulo do Álbum.',
+      'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5M12 15v6m-5 0h10'],
+    ['tabela', 'Campeonato', 'Com um convite, entra na liga. O grupo recebe um resumo da tua Copa.',
+      'M3 18V9h6v9M9 18V4h6v14M15 12h6v6M2 19h20']
+  ],
+  app: [
+    ['historico', 'Histórico', 'Encontra um bloco pelo dia. Toca no lápis pra corrigir o assunto sem perder os minutos.',
+      'M3 12a9 9 0 1 1 2 6M3 5v7h6m3-5v5l3 2'],
+    ['abas', 'Organizar abas', 'Foco e Mais ficam sempre à mão. Troca os outros três atalhos e usa as setas pra mudar a ordem.',
+      'M3 5h4v14H3zM10 5h4v14h-4zM17 5h4v14h-4z'],
+    ['config', 'Configurações', 'Ajusta o tempo de foco, os avisos e as pausas. Em Aparência, escolhe o cenário de estudo.',
+      'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h3m4 0h11M6 4h4v4H6zM14 10h4v4h-4zM6 16h4v4H6z'],
+    ['config:dados', 'Backup e dados', 'Teu estudo fica neste navegador. Exporta o backup antes de trocar de aparelho. Importar substitui os dados atuais.',
+      'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5']
+  ]
+};
+
+function mostraGrupoGuia(grupo) {
+  $$('#guiaCopeiro [data-grupo-guia]').forEach(bt => {
+    bt.setAttribute('aria-pressed', String(bt.dataset.grupoGuia === grupo));
+  });
+  const fixos = abasAtuais();
+  const lista = $('#guiaLista');
+  lista.replaceChildren();
+  for (const [ir, titulo, dica, desenho] of GUIA[grupo]) {
+    const item = moduloDaTela(ir);
+    if (item && !item.disponivel()) continue;
+    const naBarra = ir === 'foco' || (item && fixos.includes(item.id));
+    const caminho = naBarra ? (item?.curto || titulo) : 'Mais › ' + titulo;
+    const bt = document.createElement('button');
+    bt.type = 'button';
+    bt.dataset.ir = ir;
+    bt.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + desenho + '"/></svg>' +
+      '<span><b>' + escapaHTML(caminho) + '</b><small>' + escapaHTML(dica) + '</small></span>' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+    lista.append(bt);
+  }
+}
+
+function mudaGuia(origem) {
+  const abrir = origem !== null;
+  const direto = origem === 'mais';
+  boasVindas.classList.toggle('com-guia', abrir);
+  $('#guiaCopeiro').hidden = !abrir;
+  $('#guiaSair').hidden = !abrir;
+  $('#boasExplorar').hidden = abrir;
+  boasVindas.setAttribute('aria-labelledby', abrir ? 'guiaTitulo' : 'boasTitulo');
+  boasVindas.setAttribute('aria-describedby', abrir ? 'guiaDescricao' : 'boasDescricao');
+  if (abrir) {
+    $('#guiaSair').textContent = direto ? 'Fechar guia' : 'Voltar ao início';
+    $('#guiaSair').toggleAttribute('data-direto', direto);
+    mostraGrupoGuia('estudo');
+  }
+  boasVindas.scrollTop = 0;
+}
+
+function voltaDoGuia() {
+  if ($('#guiaSair').hasAttribute('data-direto')) {
+    boasVindas.close();
+    return;
+  }
+  mudaGuia(null);
+  $('#boasGuia').focus();
+}
+
+$('#boasGuia').addEventListener('click', () => {
+  mudaGuia('inicio');
+  $('#guiaTitulo').focus();
+});
+$('#maisGuia').addEventListener('click', () => abreBoasVindas(true));
+$('#guiaSair').addEventListener('click', voltaDoGuia);
+boasVindas.addEventListener('cancel', ev => {
+  if ($('#guiaCopeiro').hidden) return;
+  ev.preventDefault();
+  voltaDoGuia();
+});
+$('#guiaCopeiro').addEventListener('click', ev => {
+  const grupo = ev.target.closest('[data-grupo-guia]');
+  if (grupo) mostraGrupoGuia(grupo.dataset.grupoGuia);
+});
+
+function abreBoasVindas(guiaDireto = false) {
   if (estado.timer) {
-    avisa('Boas-vindas', 'Encerra o bloco ou a pausa antes de rever as boas-vindas.');
+    avisa(guiaDireto ? 'Guia do Copeiro' : 'Boas-vindas',
+      'Encerra o bloco ou a pausa antes de abrir ' + (guiaDireto ? 'o guia.' : 'as boas-vindas.'));
     return;
   }
   if (boasVindas.open || folha || !$('#modal').classList.contains('oculto')) return;
   $('#boasVindas input[checked]').checked = true;
   atualizaBotaoDeEstreia();
+  mudaGuia(guiaDireto ? 'mais' : null);
   boasVindas.showModal();
+  if (guiaDireto) $('#guiaTitulo').focus();
   boasVindas.scrollTop = 0;
 }
 
+/* A duração de estreia vale apenas para este bloco. */
 function minutosDeEstreia() {
   return Number($('#boasVindas input:checked').value);
 }
@@ -10493,7 +10658,7 @@ $('#perfListaAtividades').addEventListener('click', (ev) => {
 
 /* ---- Esc e o Voltar do Android fecham o que estiver por cima ---- */
 document.addEventListener('keydown', (ev) => {
-  if (ev.key !== 'Escape') return;
+  if (ev.key !== 'Escape' || boasVindas.open) return;
   if (folha) { fechaFolha(); return; }
   if (typeof revelacao !== 'undefined' && revelacao) { fechaRevelacao(); return; }
   if (!$('#modal').classList.contains('oculto')) { fechaModal(); return; }

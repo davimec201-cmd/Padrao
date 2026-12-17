@@ -214,3 +214,120 @@ test('Pular de imediato revela o par correto em dois pacotes e preserva a coleç
   assert.deepEqual(assuntos.map(s => s.split('\n')[0]), blocos.map(b => b.assunto).reverse());
   assert.deepEqual(pares, [['Túnel do Vestiário', 'Bandeirão'], ['Ingresso', 'Mosaico']]);
 });
+
+test('Guia opcional mantém a duração, não grava progresso e aceita Escape', async t => {
+  const p = await abrir(t);
+  await p.tap('#boasVindas input[value="15"]');
+  const antes = await p.evaluate(() => localStorage.getItem('copeiro.v1'));
+  assert.ok(await p.isVisible('#boasGuia'));
+  await p.tap('#boasGuia');
+  assert.equal(await p.evaluate(() => podeTrocarDeVersao()), false);
+  await p.tap('[data-grupo-guia="campanha"]');
+  assert.match(await p.innerText('#guiaLista'), /10 min/);
+  await p.tap('[data-grupo-guia="app"]');
+  assert.match(await p.innerText('#guiaLista'), /backup/i);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.innerText('#boasComecar'), 'Começar 15 min');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'boasGuia');
+  assert.equal(await p.evaluate(() => localStorage.getItem('copeiro.v1')), antes);
+  await p.tap('#boasComecar');
+  assert.equal(await p.innerText('#tempoTexto'), '15:00');
+  await p.tap('#btTelaArena');
+  await p.tap('#abas [data-tela="mais"]');
+  await p.tap('#maisGuia');
+  assert.equal(await p.isVisible('#boasVindas'), false);
+  assert.equal(await p.innerText('#tempoTexto'), '15:00');
+});
+
+test('O guia acompanha a barra personalizada e encaminha para as ferramentas do app', async t => {
+  const p = await abrir(t, { ...anterior, prefs: {
+    orientacaoMaisVista: true, abasPrincipais: ['historico', 'tabela', 'estante']
+  } });
+  const rotas = {
+    estudo: ['foco', 'cartas', 'residencia', 'performance'],
+    campanha: ['progresso', 'album', 'estante', 'tabela'],
+    app: ['historico', 'abas', 'config', 'config:dados']
+  };
+  for (const [grupo, entradas] of Object.entries(rotas)) {
+    for (const ir of entradas) {
+      await p.tap('#abas [data-tela="mais"]');
+      await p.tap('#maisGuia');
+      await p.tap('[data-grupo-guia="' + grupo + '"]');
+      const alvo = p.locator('#guiaLista [data-ir="' + ir + '"]');
+      if (ir === 'cartas') assert.match(await alvo.innerText(), /Mais.*Cartas/i);
+      if (ir === 'historico') assert.doesNotMatch(await alvo.innerText(), /Mais.*Histórico/i);
+      await alvo.tap();
+      assert.equal(await p.isVisible('#boasVindas'), false);
+      assert.ok(await p.isVisible('#tela-' + ir.split(':')[0]), ir);
+      if (ir === 'config:dados') assert.ok(await p.isVisible('[data-cat="dados"]'));
+    }
+  }
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('copeiro.v1')).blocos.length), 10);
+});
+
+test('Carta de exemplo ensina a virada sem entrar no baralho ou contar revisões', async t => {
+  const p = await abrir(t);
+  await p.tap('#boasGuia');
+  await p.tap('#guiaLista [data-ir="cartas"]');
+  const antes = await p.evaluate(() => localStorage.getItem('copeiro.v1'));
+  assert.equal(await p.isVisible('#exemploVerso'), false);
+  await p.tap('#exemploVirar');
+  assert.equal(await p.isVisible('#exemploVerso'), true);
+  await p.tap('#exemploVirar');
+  assert.equal(await p.isVisible('#exemploVerso'), false);
+  assert.equal(await p.evaluate(() => localStorage.getItem('copeiro.v1')), antes);
+  await p.tap('#btNovaCarta');
+  await p.fill('#campoFrente', 'Pergunta real');
+  await p.fill('#campoVerso', 'Resposta real');
+  await p.tap('#btSalvarCarta');
+  assert.equal(await p.isVisible('#exemploCarta'), false);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('copeiro.v1')).cartas.length), 1);
+});
+
+test('Primeiro apito final na Arena abre a visão geral com o bloco concluído', async t => {
+  const p = await abrir(t);
+  await p.tap('#boasExplorar');
+  await p.tap('#abas [data-tela="progresso"]');
+  await p.tap('#abaClinica');
+  await p.tap('#abas [data-tela="mais"]');
+  await p.tap('[data-ir="boas-vindas"]');
+  await p.tap('#boasVindas input[value="5"]');
+  await p.tap('#boasComecar');
+  await p.clock.setFixedTime(new Date('2026-12-15T15:05:01Z'));
+  await p.getByRole('button', { name: 'Ver meu progresso', exact: true }).tap();
+  assert.equal(await p.isVisible('#pgGeral'), true);
+  assert.equal(await p.innerText('#vitalicioBlocos'), '1');
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('copeiro.v1')).blocos[0].minutos), 5);
+});
+
+test('Guia e atalhos funcionam offline por teclado sem repetir a estreia', async t => {
+  const p = await abrir(t);
+  await p.tap('#boasExplorar');
+  await p.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await p.context().setOffline(true);
+  const resposta = await p.reload({ waitUntil: 'load' });
+  assert.ok(resposta.fromServiceWorker());
+  assert.equal(await p.isVisible('#boasVindas'), false);
+  await p.tap('#abas [data-tela="mais"]');
+  await p.locator('#maisGuia').press('Enter');
+  await p.locator('[data-grupo-guia="app"]').press('Space');
+  await p.locator('#guiaLista [data-ir="historico"]').press('Enter');
+  assert.ok(await p.isVisible('#historicoFoco'));
+  assert.ok(await p.evaluate(() => document.activeElement.closest('#tela-historico') !== null));
+  await p.keyboard.press('Tab');
+  await p.locator('#historicoFoco').press('Enter');
+  assert.ok(await p.isVisible('#tela-foco'));
+  await p.tap('#abas [data-tela="mais"]');
+  await p.tap('#maisGuia');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.isVisible('#boasVindas'), false);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'maisGuia');
+});
+
+test('Acesso direto ao Caso do Dia mantém o destino em uma instalação nova', async t => {
+  const p = await navegador.newPage({ viewport: { width: 1112, height: 834 } });
+  t.after(() => p.close());
+  await p.goto(origin + '/?residencia=1', { waitUntil: 'networkidle' });
+  assert.equal(await p.isVisible('#boasVindas'), false);
+  assert.ok(await p.isVisible('#tela-residencia'));
+});

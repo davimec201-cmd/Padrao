@@ -277,6 +277,7 @@
 .tema-arena #modal[data-arena=resultado] h2{font-size:42px;margin:0}
 .tema-arena #modal[data-arena=resultado] .linha-bts{width:100%}
 .tema-arena #modal[data-arena=resultado] button{width:100%;color:var(--noite);background:white}
+.tema-arena #modal[data-arena=resultado] button.bt-azul{background:var(--ceu)}
 .arena-salva{background:var(--placar);border-radius:12px;padding:16px;margin-top:16px;text-align:left}
 .arena-salva b{display:block}
 @media(min-width:600px){

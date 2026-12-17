@@ -56,7 +56,7 @@
 @media(min-width:1000px){
   .tema-arena:has(#tela-progresso:not(.oculto)) #abas{padding-top:116px}
   .tema-arena:has(#tela-progresso:not(.oculto)) #abas::before{
-    content:"Copero";position:absolute;left:16px;top:28px;padding-left:56px;
+    content:"Copeiro";position:absolute;left:16px;top:28px;padding-left:56px;
     font:700 clamp(26px,2.3vw,32px)/48px BarlowArena,Arial,sans-serif;
     text-transform:uppercase;color:white;letter-spacing:1px;
     background:url('./icone-192.png') no-repeat left center/48px 48px;
